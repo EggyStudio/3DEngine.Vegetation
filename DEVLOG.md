@@ -24,7 +24,7 @@ mat.
 
 Commits that day
 
-- `a130429` The README's two grass captures are retaken from the default lawn, one wide and one
+- `850ae85` The README's two grass captures are retaken from the default lawn, one wide and one
   close, since they showed the upright meadow the module no longer plants by default.
 - `7487466` The grass is now a lawn of two layers, a closed mat of fine blades under limp coarse
   tufts that cross, set by a kind, a season, a health and a thickness that a host blends, so it

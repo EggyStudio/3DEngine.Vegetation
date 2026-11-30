@@ -182,13 +182,13 @@ supercompression, and a bark a fourth, its depth in BC4. The Materials module's
 `scripts/textures.py` makes them from the sources sorted under the folder `--sources` names, which
 the repository leaves out, by the recipe the collection's `textures.json` gives each set, the crop,
 the size, the maps packed into each file and any change of color, so a set is made again from its
-source byte for byte. From the module's root with a checkout of Materials beside it, and Python 3.14
-and Pillow:
+source byte for byte. From the module's root with its Materials submodule, and Python 3.14 and
+Pillow:
 
 ```bash
-python3 -I -B ../Materials/scripts/textures.py Vegetation/Textures/textures.json --sources DIR
-python3 -I -B ../Materials/scripts/textures.py Vegetation/Textures/textures.json --sources DIR fern-leaves
-python3 -I -B ../Materials/scripts/textures.py --sample Vegetation.Tests/references/textures
+python3 -I -B modules/Materials/scripts/textures.py Vegetation/Textures/textures.json --sources DIR
+python3 -I -B modules/Materials/scripts/textures.py Vegetation/Textures/textures.json --sources DIR fern-leaves
+python3 -I -B modules/Materials/scripts/textures.py --sample Vegetation.Tests/references/textures
 ```
 
 A set the manifest marks waiting is imported into `waiting/`, which the repository and the build

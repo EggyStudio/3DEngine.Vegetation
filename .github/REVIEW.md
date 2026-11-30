@@ -173,6 +173,16 @@ pointer. One commit an engine, after item 3's first part.
     sheet in the dump shows the same patch across the seasons, across health and across thickness.
     Fallen leaves and twigs on a lawn are a later item of their own.
 
+12. **Materials' texture collection taken, one commit.** Written on 2026-11-30 from Materials' Reply
+    on `TextureCollection.Read`. The submodule at `modules/Materials` moves to Materials' head
+    a9c8476; the tree textures' manifest parser in `TreeTextures` and `TreeTextureSet` goes,
+    `TextureCollection` reading the sets in its place, `TreeSpecies` taking its names from the
+    collection, and the manifest's tests move to the collection's shape with the parser's own tests
+    deleted. The tree texture sets are rebuilt by the encoder's commands in Materials' Reply on the
+    BC7 start vector where this module still holds a set made by its own, the captures in the README
+    retaken only where a set changed, into the dump folder first. The strict build and the suite
+    green on the three systems, CHEATSHEET.md regenerated, no engine named.
+
 ## Verdicts
 
 One verdict stands, the first, on the red run of the leaves' fixture.
@@ -875,3 +885,15 @@ dump holds 18-lawn-close.webp, 18-lawn-patch.webp and 18-lawn-sheet.webp, drawn 
 by `scripts/captures.py`, with 2922cfac read in place. The strict build is clean and the tests
 pass, 105 where there were 96. The default patch holds about thirteen thousand blades a square
 meter, so an engine draws the near patches only.
+
+Materials' texture collection, in the commit carrying this line. The submodule at `modules/Materials`
+moves from 66047b4 to a9c8476, whose changes to the module are its README, its norm and the Tools pin
+it takes, with `TextureCollection` and the encoder unchanged. The manifest's parser had gone from
+`TreeTextures` at 8b24587, where `Listed` reads each manifest through `TextureCollection.Read`, so
+`TreeTextureSet` is the species' files and the means the entry gives and `TextureManifestTests` holds
+the collection's shape, with a second test that no source of the library reads JSON itself. A species
+names its sets by string and `TreeSpecies` holds no manifest, so its names need no change. No set is
+made by this module's own encoder, since every file was built by Materials' `scripts/textures.py`,
+and `--sample` at a9c8476 writes the reference sample byte for byte as it is carried, so no set is
+rebuilt and no capture of the README is retaken. The README's three commands take the script from
+`modules/Materials`. The strict build is clean and the tests pass, 105 as before.
