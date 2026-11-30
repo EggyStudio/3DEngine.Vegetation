@@ -73,4 +73,32 @@ public readonly record struct GrassBlade(
     /// <see cref="Height"/> where it has drooped.
     /// </summary>
     public float TipHeight => Root.Y + 0.5f * Height * (MathF.Cos(Lean) + MathF.Cos(Lean + Curl));
+
+    /// <summary>
+    /// The highest point of its curve, from its patch's middle in meters, which is its tip where
+    /// the blade still rises there and a point along it where it has arched over.
+    /// </summary>
+    /// <remarks>
+    /// A fallen leaf rests on this point, since a blade that has arched over holds up more than its
+    /// tip does, and <see cref="LitterScatter"/> reads it for that.
+    /// </remarks>
+    public Vector3 Top
+    {
+        get
+        {
+            var (sin, cos) = Exact.SinCos(Facing);
+            var (leanSin, leanCos) = Exact.SinCos(Lean);
+            var (tipSin, tipCos) = Exact.SinCos(Lean + Curl);
+            var half = 0.5f * Height;
+            var (firstX, firstY) = (half * leanSin, half * leanCos);
+            var (lastX, lastY) = (firstX + half * tipSin, firstY + half * tipCos);
+            // The curve's height has its one turning point at the root's arm over twice that arm
+            // less the tip's, inside the curve only where the second arm points down.
+            var t = lastY >= firstY ? 1f : firstY <= 0f ? 0f : firstY / (2f * firstY - lastY);
+            var u = 1f - t;
+            var across = 2f * u * t * firstX + t * t * lastX;
+            var up = 2f * u * t * firstY + t * t * lastY;
+            return new Vector3(Root.X + cos * across, Root.Y + up, Root.Z + sin * across);
+        }
+    }
 }

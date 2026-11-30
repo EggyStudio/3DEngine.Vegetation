@@ -101,15 +101,15 @@ internal readonly record struct GrassLook(
     }
 
     // The two seasons a number falls between, round the cycle of four, and how far along.
-    private static (int Season, int Next, float Along) Cycle(float season)
+    internal static (int Season, int Next, float Along) Cycle(float season)
     {
         var wrapped = season - MathF.Floor(season / 4f) * 4f;
         var whole = Math.Min((int)MathF.Floor(wrapped), 3);
         return (whole, (whole + 1) % 4, wrapped - whole);
     }
 
-    private static float Mix(float[] values, int season, int next, float along) =>
+    internal static float Mix(float[] values, int season, int next, float along) =>
         values[season] + (values[next] - values[season]) * along;
 
-    private static Vector3 Mix(Vector3 from, Vector3 to, float along) => Vector3.Lerp(from, to, along);
+    internal static Vector3 Mix(Vector3 from, Vector3 to, float along) => Vector3.Lerp(from, to, along);
 }

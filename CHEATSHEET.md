@@ -278,6 +278,7 @@ bool Fine { get; init; }                                 // Whether it is of the
 Vector3 RootColor { get; init; }                         // The tint of its picture at the root, a multiplier of the albedo in linear sRGB, which brings the picture's mean to the settings' root color strayed by the seed
 Vector3 TipColor { get; init; }                          // The tint of its picture at the tip, as above for the settings' tip color
 float TipHeight { get; }                                 // How high its tip stands above the ground, in meters, which is under half of Height where it has drooped
+Vector3 Top { get; }                                     // The highest point of its curve, from its patch's middle in meters, which is its tip where the blade still rises there and a point along it where it has arched over
 
 class GrassMesh                                          // A patch's blades as vertex arrays, from Write, which an engine copies into a mesh of its own
 IReadOnlyList<Vector3> Positions { get; }                // Each vertex's place in meters
@@ -286,4 +287,66 @@ IReadOnlyList<Vector2> Uvs { get; }                      // Each vertex's place 
 IReadOnlyList<Vector3> Colors { get; }                   // Each vertex's tint in linear sRGB, which multiplies the albedo sampled at its coordinates, its blade's root tint at its root and its tip tint at its tip, mixed by how far up the blade it stands
 IReadOnlyList<uint> Indices { get; }                     // The triangles' corners, three to a triangle, as indices into the arrays above
 int Blades { get; }                                      // How many blades the arrays hold
+
+record LitterSettings                                    // What lies on a lawn, the leaves and twigs the species of a stretch let fall, and how many of them, as LitterScatter scatters them and LitterMeshes writes them
+LitterSettings();                                        // Settings that let the aspen and the black oak fall on a lawn in autumn, sound and thick, unless given
+GrassSettings Grass { get; init; }                       // The grass the litter lies on, whose patches the litter's are and whose blades hold it up, a lawn unless given
+IReadOnlyList<TreeSpecies> Species { get; init; }        // The species whose leaves and twigs fall, each as likely as the next, the quaking aspen and the California black oak unless given
+float Season { get; init; }                              // Where in the year the litter lies, as GrassCondition names the seasons, autumn unless given, which blends round the cycle of four
+float Health { get; init; }                              // How sound the litter is, from 0 where it has rotted to 1 where it is whole, 1 unless given
+float Thickness { get; init; }                           // How much of the ground the litter covers, from 0 where it is bare to 1 where every place the density names holds a piece, 1 unless given
+float Density { get; init; }                             // How many places there are to a square meter for a piece to lie in, 120 unless given
+float TwigShare { get; init; }                           // The share of the pieces that are twigs, 0.12 unless given, which decay raises up to double because twigs outlast leaves
+float LeafSize { get; init; }                            // A leaf's length as a share of its species' LeafScale, 0.5 unless given, since that scale is the tree's cards, which stand for more than one leaf
+float TwigLength { get; init; }                          // A twig's length in meters on average, 0.15 unless given
+float MaxTilt { get; init; }                             // The steepest a piece leans, in radians, 0.6 unless given, which decay brings down to as little as 15 hundredths of it where the litter has lain flat
+float ColorVariation { get; init; }                      // How far a piece's color strays from its species', from nothing up to the whole, 0.2 unless given
+uint Seed { get; init; }                                 // The seed, which scatters the litter beside the patch's own, 0 unless given
+LitterSettings On(GrassSettings grass);                  // Settings for litter on a given grass, which takes its season, health and thickness from it
+
+class LitterScatter                                      // Where the fallen leaves and twigs lie on a patch of grass, each resting on the blades under it or on the ground
+float Lie = 0.002f;                                      // How far above the ground or the blades under it a piece lies, in meters, 2 millimeters, so a card is not drawn into what holds it
+IReadOnlyList<LitterPiece> Pieces(LitterSettings settings, GrassPatch patch);  // Lays the settings' litter on a patch
+
+record struct LitterPiece                                // A leaf or a twig lying on a patch, from Pieces
+LitterPiece(LitterKind Kind, int Species, Vector3 Position, float Heading, float Pitch, float Length, float Width, int Box, Vector3 Tint, float Bow, float Sweep, LitterSupport Support);
+LitterKind Kind { get; init; }                           // Whether it is a leaf or a twig
+int Species { get; init; }                               // Which of Species it fell from, by its place in the list
+Vector3 Position { get; init; }                          // The middle of the piece, from its patch's middle in meters, on the line it rests along
+float Heading { get; init; }                             // The way its length runs along the ground, in radians about the up axis from X toward Z, from zero up to a whole turn
+float Pitch { get; init; }                               // How far its length rises along its heading, in radians, from the ground's level, where it lies across a blade or two or has one end raised on them
+float Length { get; init; }                              // How long it is in meters, a leaf from stalk to tip and a twig along its straight line
+float Width { get; init; }                               // How wide it is in meters, a leaf across its card and a twig across its thickest end
+int Box { get; init; }                                   // Which of its set's leaf boxes a leaf is cut from, which a twig has no use for and keeps at zero
+Vector3 Tint { get; init; }                              // The multiplier of its picture's albedo in linear sRGB that brings the set's mean color to the color it has in the season, as RootColor does for a blade
+float Bow { get; init; }                                 // How far a twig's middle stands above the straight line it was placed along, in meters, which bends it up and never down into what holds it
+float Sweep { get; init; }                               // How far a twig's middle stands to the side of that line, in meters, to either side, which bends it along the ground
+LitterSupport Support { get; init; }                     // What holds it up
+Vector3 Axis { get; }                                    // The unit vector along its length, from its stalk toward its tip for a leaf, which rises by Pitch
+Vector3 Side { get; }                                    // The unit vector across it along the ground, to the left of its heading
+Vector3 Normal { get; }                                  // The unit vector a leaf's card faces up out of, which tilts from the up axis by Tilt
+float Tilt { get; }                                      // How far it leans from level, in radians, from zero up to the settings' tilt
+float Clearance { get; }                                 // How far its underside stands above what holds it, in meters, a leaf's Lie and a twig's added to its radius
+
+enum LitterKind                                          // What a piece of litter is
+Leaf = 0,                                                // A fallen leaf, a card cut from its species' leaf set, with its stalk at one end
+Twig = 1,                                                // A short twig, a thin bent tube wrapped in its species' bark set
+
+enum LitterSupport                                       // What holds a piece of litter up, as Support says
+Ground = 0,                                              // The ground alone
+Blades = 1,                                              // The top of at least one blade of the grass under the piece, which sets the piece's height and its tilt
+
+class LitterMeshes                                       // Writes the geometry of a patch's litter, a mesh for each picture set the pieces are cut from
+IReadOnlyList<LitterMesh> Write(LitterSettings settings, GrassPatch patch);  // Lays the settings' litter on a patch and writes it
+IReadOnlyList<LitterMesh> Write(LitterSettings settings, IReadOnlyList<LitterPiece> pieces);  // Writes pieces laid before
+
+class LitterMesh                                         // The geometry of the pieces of one picture set, as LitterMeshes writes it, which an engine draws with that set's albedo, normal and surface images
+string? Set { get; }                                     // The name of the set of the texture collection the pictures are read from, or nothing where the species names none, whose leaves are then cut from TreeLooks's atlas and whose twigs are the color of the bark alone
+LitterKind Kind { get; }                                 // Whether the pieces are leaves or twigs
+IReadOnlyList<Vector3> Positions { get; }                // The vertices' places, from the patch's middle in meters
+IReadOnlyList<Vector3> Normals { get; }                  // The vertices' unit normals
+IReadOnlyList<Vector2> Uvs { get; }                      // The vertices' coordinates in the set's images
+IReadOnlyList<Vector3> Colors { get; }                   // The vertices' tints, a multiplier of the albedo in linear sRGB
+IReadOnlyList<uint> Indices { get; }                     // The triangles' vertices three at a time, wound so a face looks out
+int Pieces { get; }                                      // How many pieces the mesh holds
 ```

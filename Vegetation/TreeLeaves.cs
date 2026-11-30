@@ -185,7 +185,7 @@ public static class TreeLeaves
 
     // The boxes of the species' leaf set, or of the module's atlas, and the atlas's width against
     // its height.
-    private static IReadOnlyList<(float U, float V, float Width, float Height)> LeafBoxes(TreeSpecies species, out float aspect)
+    internal static IReadOnlyList<(float U, float V, float Width, float Height)> LeafBoxes(TreeSpecies species, out float aspect)
     {
         if (species.LeafSet is { } name && TreeTextures.Find(name) is { Kind: TreeTextureKind.Leaves } set)
         {

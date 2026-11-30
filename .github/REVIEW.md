@@ -183,6 +183,18 @@ pointer. One commit an engine, after item 3's first part.
     retaken only where a set changed, into the dump folder first. The strict build and the suite
     green on the three systems, CHEATSHEET.md regenerated, no engine named.
 
+13. **Fallen leaves and twigs on a lawn.** Chosen on 2026-11-30 as item 11 promised. A litter layer
+    on the ground, placed on the patch like the grass, holds leaves as cards and twigs as short bent
+    tubes from the species the module holds, each lying flat or propped on the blades with a tilt,
+    in a density, a mix and a state of decay a host sets by the same kind, season, health and
+    thickness names as the grass, autumn's fresh fall through winter's brown and flattened. The
+    leaves take their cards and colors from the species' texture sets through Materials' collection,
+    with no new source. Tests hold the density per square meter, the mix, that no leaf cuts the
+    ground and that a leaf's tilt lies on a blade or the ground. The README's captures are not
+    retaken; the reading in the dump shows the patch bare and littered at two seasons, white sheet,
+    dark text, the renderer the test host's own. Parts named before they are made where one commit
+    reads too large.
+
 ## Verdicts
 
 One verdict stands, the first, on the red run of the leaves' fixture.
@@ -897,3 +909,23 @@ made by this module's own encoder, since every file was built by Materials' `scr
 and `--sample` at a9c8476 writes the reference sample byte for byte as it is carried, so no set is
 rebuilt and no capture of the README is retaken. The README's three commands take the script from
 `modules/Materials`. The strict build is clean and the tests pass, 105 as before.
+
+Item 13, the fallen leaves and twigs, part one, in the commit carrying this line. `LitterSettings` is
+set on a grass by `LitterSettings.On`, which takes its season, health and thickness, and it holds the
+species, the density a square meter, the twig share, the leaf size, the twig length, the greatest
+tilt and the color variation. `LitterScatter.Pieces` lays a grid of places as fine as the density
+asks, each drawing its numbers in a fixed order, so a thicker cover only adds pieces and the ones
+that stay lie where they did. A place keeps a piece by a share of the season, 1 in autumn, 0.7 in
+winter, 0.35 in spring and 0.1 in summer, times the thickness, and the twig share rises with the
+decay, which the season and the health give, so winter and an unhealthy lawn hold browner, flatter
+pieces with more twigs. Each piece rests as a plank on the tops of the blades the patch's own grass
+grows under its footprint, which `GrassBlade.Top` gives from the curve's highest point, at the
+lowest pitch inside the limit that clears every top by 2 millimeters, and a twig adds its radius.
+Its support is the blades where a top holds it and the ground where none does. `LitterMeshes` writes
+cards from the species' leaf boxes and tubes wrapped in its bark set's meters, one mesh to a kind
+and a set, taking its pictures from `TreeTextures` with no new source. The tests hold the density
+(400 places of a 2 meter patch at 100 a square meter, and the seasons' shares within chance), the
+twig share near its setting and the two species even, that no vertex goes under the ground, that
+every piece's tilt lies on a blade or the ground with no top standing through it, `Top` against a
+thousand points of its curve, the winding, the sameness by seed and the refusals. The strict build is
+clean and the tests pass, 124 where there were 105. Part two, the reading, comes in its own commit.

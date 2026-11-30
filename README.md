@@ -34,6 +34,7 @@ binds it by calling it and drawing what it returns.
 | `GrassScatter`, `GrassSettings`, `GrassPatch` and `GrassClump` | Where grass stands over a stretch of ground, the stretch cut into square patches an engine draws as a mesh each, and each patch's clumps scattered a cell each by the patch's own seed, a clump's root, turn, height and phases in the wind, with the settings a stretch is planted with, the lawn, the meadow and the wheat among them, and the crossed cards of a far patch |
 | `GrassKind` and `GrassCondition` | The kind of a stretch of grass, the lawn first and the meadow and the wheat beside it, and the names of the ends of the season, the health and the thickness, which are numbers a host sets and blends, spring to winter, parched to lush, sparse to a closed mat |
 | `GrassBlades`, `GrassBlade` and `GrassMesh` | A clump's three to five coarse blades and the fine ones under them from the clump and the settings, each a strip whole in width for most of its length and narrowing over the last fifth, bent limp as a lawn's are or upright as a meadow's, with its own height, facing, lean and curl and a look cut from a photographed blade of the wheat-grass set, dry and yellowed in a share of them, and a tint that brings the picture to the settings' colors from root to tip, and a patch's blades written as plain arrays of positions, normals, texture coordinates, tints and indices, with a count of segments so a far patch takes fewer |
+| `LitterSettings`, `LitterScatter`, `LitterPiece`, `LitterKind`, `LitterSupport`, `LitterMeshes` and `LitterMesh` | The leaves and twigs fallen on a patch of grass, set by the grass's own season, health and thickness, where a place of the patch holds a leaf of one of the species or a twig, each lying flat or propped on the tops of the blades under it with a tilt that stays inside what the settings allow and never under the ground, how many there are and how decayed, fresh and bright in autumn and brown and flattened in winter, and the cards and tubes written for them as plain arrays, the cards cut from the species' leaf sets and the tubes wrapped in their bark sets |
 
 ## Taking it into an engine
 
@@ -156,6 +157,13 @@ foreach (var patch in GrassScatter.Patches(new Vector2(2f, 2f), grass))
         host.Clump(middle + clump.Root, clump.Turn, clump.Height);
 }
 ```
+
+A lawn's fallen leaves and twigs are laid the same way, a patch at a time. `LitterSettings.On` of
+the grass takes its season, health and thickness, `LitterScatter.Pieces` of those and a patch gives
+each piece's place, heading, pitch and what holds it, and `LitterMeshes.Write` writes the cards and
+tubes, one mesh to a kind and a texture set, which the engine draws with the tree's leaf and bark
+materials. A piece rests on the tops of the blades under it or on the ground, so the engine does
+not bend the grass for it.
 
 A leaf's cards are the engine's to build until the module carries them, and `TreeCrown.Shade`
 shades them from their middles and areas.
