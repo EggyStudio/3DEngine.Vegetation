@@ -929,3 +929,13 @@ twig share near its setting and the two species even, that no vertex goes under 
 every piece's tilt lies on a blade or the ground with no top standing through it, `Top` against a
 thousand points of its curve, the winding, the sameness by seed and the refusals. The strict build is
 clean and the tests pass, 124 where there were 105. Part two, the reading, comes in its own commit.
+
+Item 13, part two, in the commit carrying this line. `scripts/ReadmeDump` writes one lawn patch of
+0.8 meters by 0.5 in autumn and in winter, its blades and the litter `LitterMeshes` lays on those
+same blades at 400 places a square meter, and `scripts/captures.py` draws it as
+`litter-reading.webp`, the patch bare above and laid below on a white sheet with dark text, through
+the same rasterizer as the lawn's sheet, the pieces in its order and casting its shadows. It needs
+no window and no GPU, so it took no lock. The picture is `.github/dump/2026-11-30/18-litter-reading.webp`
+with its line in that day's captions, and the README's captures were not retaken. In winter most of
+the flattened pieces lie under the dry blades, which is where the module puts them, so the autumn
+tile is the one that shows the leaves.

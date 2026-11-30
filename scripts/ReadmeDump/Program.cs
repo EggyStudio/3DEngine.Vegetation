@@ -1,7 +1,7 @@
 // Writes what the README's captures are drawn from: the skeleton, the leaf mesh and the sets of
 // four presets grown at seed 1, and the clumps and blades of two patches of grass, each as plain
-// text beside the sets' albedo files, for scripts/captures.py to draw. It takes the folder to write
-// into.
+// text beside the sets' albedo files, for scripts/captures.py to draw, and the litter of one patch
+// bare and laid in autumn and in winter. It takes the folder to write into.
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
@@ -53,6 +53,34 @@ foreach (var (label, settings) in SheetVariants(grass))
     sheet.Add(new { name, label });
 }
 File.WriteAllText(Path.Combine(folder, "sheet.json"), JsonSerializer.Serialize(sheet));
+
+// The litter's patch in the two seasons it reads at, its blades as the sheet's are and the pieces
+// laid on those blades by the settings that follow the grass, as a mesh to each set.
+var litter = new List<object>();
+var litterSize = new Vector2(0.8f, 0.5f);
+foreach (var (label, season) in new[] { ("autumn", GrassCondition.Autumn), ("winter", GrassCondition.Winter) })
+{
+    var lawn = grass with { Season = season };
+    var name = $"litter-{label}";
+    DumpGrass(name, lawn, litterSize, 7);
+    var settings = LitterSettings.On(lawn) with { Density = 400, Seed = 5 };
+    var meshes = LitterMeshes.Write(settings, new GrassPatch(0, 0, Vector2.Zero, litterSize, 7));
+    var parts = new List<object>();
+    foreach (var mesh in meshes)
+    {
+        var part = $"{name}-{parts.Count}";
+        File.WriteAllLines(Path.Combine(folder, $"{part}-mesh.tsv"),
+            mesh.Positions.Select((p, i) => string.Join('\t', F(p.X), F(p.Y), F(p.Z),
+                F(mesh.Normals[i].X), F(mesh.Normals[i].Y), F(mesh.Normals[i].Z),
+                F(mesh.Colors[i].X), F(mesh.Colors[i].Y), F(mesh.Colors[i].Z),
+                F(mesh.Uvs[i].X), F(mesh.Uvs[i].Y))));
+        File.WriteAllLines(Path.Combine(folder, $"{part}-mesh-indices.tsv"),
+            mesh.Indices.Select(i => i.ToString(CultureInfo.InvariantCulture)));
+        parts.Add(new { part, kind = mesh.Kind.ToString(), pieces = mesh.Pieces, set = Describe(mesh.Set) });
+    }
+    litter.Add(new { name, label, parts });
+}
+File.WriteAllText(Path.Combine(folder, "litter.json"), JsonSerializer.Serialize(litter));
 var grassSet = TreeTextures.Find(grass.Set)!;
 var bladeSet = TreeTextures.Find(GrassBlades.Set)!;
 Copy(grassSet.Albedo);

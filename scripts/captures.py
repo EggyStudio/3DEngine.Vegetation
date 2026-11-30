@@ -3,7 +3,7 @@
 
     scripts/captures.py <output folder> [picture file name ...]
 
-With no names it draws all five pictures below, and with names only those.
+With no names it draws all six pictures below, and with names only those.
 
 The module's own program, scripts/ReadmeDump, grows four presets at seed 1 and scatters a patch of
 grass as blades, and this script draws what it wrote, the trees with each set's own albedo, decoded
@@ -13,7 +13,8 @@ from the front and through from behind, in the blades' shadow on one another and
 writes readme-trees.webp, 1156 by 350, and readme-grass.webp, 1200 by 420, and
 beside them readme-grass-close.webp, a patch seen from near the ground where single blades show,
 grass-pair.webp, the crossed cards and the blades at one view, and grass-sheet.webp, one patch
-across the seasons, the health and the thickness. A file moved from there into
+across the seasons, the health and the thickness, and litter-reading.webp, a patch bare and
+laid with fallen leaves and twigs in autumn and in winter. A file moved from there into
 .github/assets/readings takes the day's date in its name.
 
 Each picture is drawn four times as wide and as tall and each pixel is the average of the sixteen
@@ -316,10 +317,12 @@ class View:
                         continue
                     px[xx, yy] = tuple(encode(LINEAR[data[o + k]] * light[k]) for k in range(3))
 
-    def blades(self, name):
+    def blades(self, name, litter=()):
         """The blades' triangles, far to near by their middles, each sample lit by the photographed
         blade's albedo, normal and surface at its coordinates, tinted, in the sun's shadow of the
-        blades and in the sky's light dimmed at the roots, drawn a band of rows to a process."""
+        blades and in the sky's light dimmed at the roots, drawn a band of rows to a process. The
+        litter's parts, each a mesh of one set, go into the same order and cast the same shadows,
+        lit by their own vertex normals and the set's albedo, since they have no blade's surface."""
         global JOB
         rows = lines(os.path.join(dump.folder, f"{name}-mesh.tsv"))
         with open(os.path.join(dump.folder, f"{name}-mesh-indices.tsv")) as file:
@@ -337,10 +340,12 @@ class View:
                 x, y, z, nx, ny, nz, cr, cg, cb, u, v = rows[idx[t + j]]
                 sx, sy = self.screen(x, y, z)
                 corners.append((sx, sy, x, y, z, nx, ny, nz, u, v, cr, cg, cb, self.depth(y, z)))
-            tris.append((-sum(c[13] for c in corners) / 3, corners, tangents(corners)))
+            tris.append((-sum(c[13] for c in corners) / 3, corners, tangents(corners), None))
+        for part in litter:
+            tris += self.litter_triangles(part)
         tris.sort(key=lambda t: t[0])
         shadow = Shadow(self.sun, [t[1] for t in tris])
-        JOB = (self, [(t[1], t[2]) for t in tris], textures, shadow)
+        JOB = (self, [(t[1], t[2], t[3]) for t in tris], textures, shadow)
         height = self.height * S
         step = height // (4 * os.cpu_count()) + 1
         bands = [(y, min(height, y + step)) for y in range(0, height, step)]
@@ -348,6 +353,39 @@ class View:
             parts = pool.map(blade_band, bands)
         for (y0, y1), part in zip(bands, parts):
             self.image.paste(Image.frombytes("RGB", (self.width * S, y1 - y0), part), (0, y0))
+
+    def litter_triangles(self, part):
+        """One litter part's triangles as the blades' are, each with the part's albedo, which is
+        its set's decoded picture or the set's mean color where the set has no picture."""
+        rows = lines(os.path.join(dump.folder, f"{part['part']}-mesh.tsv"))
+        with open(os.path.join(dump.folder, f"{part['part']}-mesh-indices.tsv")) as file:
+            idx = [int(line) for line in file]
+        entry = part["set"]
+        atlas = dump.atlas(entry) if entry["found"] else None
+        mean = tuple(entry["mean"]) if entry["found"] else (0.35, 0.25, 0.15)
+        out = []
+        for t in range(0, len(idx), 3):
+            corners = []
+            for j in range(3):
+                x, y, z, nx, ny, nz, cr, cg, cb, u, v = rows[idx[t + j]]
+                sx, sy = self.screen(x, y, z)
+                corners.append((sx, sy, x, y, z, nx, ny, nz, u, v, cr, cg, cb, self.depth(y, z)))
+            out.append((-sum(c[13] for c in corners) / 3, corners, None, (part["kind"], atlas, mean)))
+        return out
+
+    def shade_litter(self, albedo, normal, y, shadow, position):
+        """A piece's color in linear light, lit on the face that looks at the eye, which a leaf's
+        two sides share, under the sun the blades' shadow reaches and the sky dimmed near the
+        ground."""
+        n = normal
+        if sum(a * b for a, b in zip(n, self.eye)) < 0:
+            n = (-n[0], -n[1], -n[2])
+        facing = sum(a * b for a, b in zip(n, self.sun))
+        lit = 0.0 if shadow.covers(position) else 1.0
+        sun = lit * max(0.0, facing) + lit * 0.4 * max(0.0, -facing)
+        roots = 0.35 + 0.65 * min(1.0, y / self.ROOTS) ** 0.8
+        sky = (0.5 + 0.5 * n[1]) * roots
+        return tuple(a * (sun * c + sky * k) for a, c, k in zip(albedo, self.SUN_COLOR, self.SKY_COLOR))
 
     def shade(self, albedo, normal, tangent, bitangent, tex, y, shadow, position):
         """A sample's color in linear light, from its albedo, the vertex normal bent by the normal
@@ -499,7 +537,7 @@ def blade_band(band):
     pix = px.load()
     view.soil_band(pix, y0, y1, shadow)
     aw, ah, albedo_data = textures[0]
-    for corners, (tangent, bitangent) in tris:
+    for corners, tangents_, piece in tris:
         (ax, ay, *pa), (bx, by, *pb), (cx, cy, *pc) = corners
         if max(ay, by, cy) < y0 or min(ay, by, cy) >= y1:
             continue
@@ -520,6 +558,21 @@ def blade_band(band):
                 # pa holds x y z, nx ny nz, u v, r g b and depth for each corner.
                 mix = [l1 * pa[k] + l2 * pb[k] + l3 * pc[k] for k in range(12)]
                 u, v = mix[6], mix[7]
+                if piece is not None:
+                    kind, atlas, mean = piece
+                    if atlas is None:
+                        base = mean
+                    else:
+                        tw, th, data = atlas
+                        o = 4 * (min(tw - 1, int((u % 1.0) * tw)) + tw * min(th - 1, int((v % 1.0) * th)))
+                        if kind == "Leaf" and data[o + 3] <= 127:
+                            continue
+                        base = tuple(LINEAR[data[o + k]] for k in range(3))
+                    albedo = tuple(b * mix[8 + k] for k, b in enumerate(base))
+                    color = view.shade_litter(albedo, unit(mix[3:6]), mix[1], shadow, mix[:3])
+                    pix[xx, yy - y0] = (encode(color[0]), encode(color[1]), encode(color[2]))
+                    continue
+                tangent, bitangent = tangents_
                 o = 4 * (min(aw - 1, int(u * aw)) + aw * min(ah - 1, int(v * ah)))
                 if albedo_data[o + 3] <= 127:
                     continue
@@ -588,6 +641,28 @@ def sheet():
     return out
 
 
+def litter():
+    """The litter's patch bare and laid, in autumn and in winter, a tile to each with its label, the
+    laid tile's pieces resting on the very blades of the bare one, for the dump."""
+    with open(os.path.join(dump.folder, "litter.json")) as file:
+        seasons = json.load(file)
+    tile = (560, 400)
+    patch = (0.8, 0.5)
+    tallest = max(patch_height(v["name"]) for v in seasons)
+    out = Image.new("RGB", (2 * tile[0] + 3 * GAP, 2 * (tile[1] + 20) + GAP), "white")
+    draw = ImageDraw.Draw(out)
+    for c, season in enumerate(seasons):
+        for r, parts in enumerate(((), season["parts"])):
+            view = View(tile, patch, 58, tallest)
+            view.blades(season["name"], parts)
+            x, y = GAP + c * (tile[0] + GAP), GAP + r * (tile[1] + 20)
+            pieces = sum(p["pieces"] for p in parts)
+            label = f"{season['label']}, " + (f"{pieces} pieces" if parts else "bare")
+            out.paste(view.finish(), (x, y + 20))
+            draw.text((x, y + 4), label, fill="black")
+    return out
+
+
 def main():
     global dump
     if len(sys.argv) < 2:
@@ -600,7 +675,7 @@ def main():
         dump = Dump(folder)
         pictures = (("readme-trees.webp", trees), ("readme-grass.webp", grass),
                     ("readme-grass-close.webp", close), ("grass-pair.webp", pair),
-                    ("grass-sheet.webp", sheet))
+                    ("grass-sheet.webp", sheet), ("litter-reading.webp", litter))
         for name, draw in pictures:
             if only and name not in only:
                 continue
