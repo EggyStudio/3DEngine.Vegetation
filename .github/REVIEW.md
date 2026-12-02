@@ -1043,3 +1043,25 @@ so. Four tests hold the counts, the V coordinate, the share and the refusals. Th
 `.github/assets/readings/2026-12-02-item-9-stems-bridge-vs-module.webp`, the bridge's stems on its
 left and the module's on its right. The strict build is clean. Cards, Leaves, Volume, TreeLooks and
 TreeDetail come in their own commits.
+
+Item 9, second part, in the commit carrying this line. `TreeCards.Plan` of a skeleton, a species
+and a seed gives a `TreeFarLevel`, the bridge's `PlanFarLevel` on the edit mesh: the sixteen limbs
+as tubes of a third of their stems' sides, at least three, in the bark's slot with the limb and own
+streams of each vertex the mesh builds, and for each limb that carries leaves two `TreeCard`s, the
+plane of each with its rectangle and its place in a square atlas, with the leaves and stems each
+pictures and the four corners of each as `TreeCardQuads`. A fern has none, its fronds being pictured
+on no card. `TreeMeshes` gives the limbs its tube builder and `TreeLeafMesh` its subset of cards.
+Compared with the bridge's `PlanFarLevel` by reflection, the limbs have the same vertices in the
+aspen (3034), the tupelo (2754), the oak (6430) and the bush (6238), no place 7.5e-7 m from the
+bridge's, and the same faces and indices, and the cards are 32 each in an atlas 6 across with every
+cell alike. The willow differs because the bridge's pin grows an older one. The cards' planes follow
+the leaves, which the module weights by its own twigs and `Exact` trigonometry as `TreeLeaves` says,
+so the bridge was compared with that weighting given it, the aspen's middle, right, up and face
+within 1e-6 and its quads within 2e-6, the tupelo's within 1.6e-4 and 9e-4, the oak's within 4.3e-4
+and 2.2e-3 and the bush's within 3.5e-3 and 4.3e-3, which is the leaf trigonometry's float drift
+along a long power iteration and no more. Eight tests hold the absent far level of a fern, the pairs
+and the atlas, the limbs' faces and slot, the streams, the planes, the leaves each card holds
+within its outline, the quads and the repeat. The picture is
+`.github/assets/readings/2026-12-02-item-9-cards-bridge-vs-module.webp`, the bridge's on its left
+and the module's on its right. The strict build is clean. Leaves, Volume, TreeLooks and TreeDetail
+come in their own commits.

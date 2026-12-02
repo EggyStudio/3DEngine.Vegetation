@@ -65,21 +65,36 @@ public static class TreeMeshes
         var reduced = detail == TreeDetail.Reduced;
         var trunk = stems[0].Radii[0];
 
-        var mesh = new EditMesh();
-        mesh.SlotRename(EditMesh.DefaultSlot, BarkSlot);
-        mesh.SlotColor(BarkSlot, new Vector4(0.40f, 0.34f, 0.28f, 1f));
-        mesh.SlotRoughness(BarkSlot, 0.9f);
+        var mesh = Bark();
         foreach (var stem in stems)
         {
-            var first = stem.Radii[0];
-            if (reduced && first < trunk * ThinnestReduced) continue;
-            if (stem.Points.Count < 2) continue;
-            var sides = Math.Clamp(2 + (int)MathF.Round(10f * MathF.Sqrt(first / trunk)), 3, 12);
-            var along = MathF.Tau * first / stem.Around * (repeat.Down / repeat.Across);
-            mesh.Tube(stem.Points, stem.Radii, Math.Max(3, sides / (reduced ? 2 : 1)), new TubeWrap(stem.Around, along, true));
+            if (reduced && stem.Radii[0] < trunk * ThinnestReduced) continue;
+            Add(mesh, stem, trunk, repeat, reduced ? 2 : 1);
         }
 
         mesh.SelectNone();
         return mesh;
+    }
+
+    // A mesh with its one slot named and colored as bark.
+    internal static EditMesh Bark()
+    {
+        var mesh = new EditMesh();
+        mesh.SlotRename(EditMesh.DefaultSlot, BarkSlot);
+        mesh.SlotColor(BarkSlot, new Vector4(0.40f, 0.34f, 0.28f, 1f));
+        mesh.SlotRoughness(BarkSlot, 0.9f);
+        return mesh;
+    }
+
+    // Adds a stem as a tube with its sides by its thickness against the trunk's, divided by a share
+    // that is one for the full level and larger for the levels that draw fewer. A stem of a single
+    // point has no length and adds nothing.
+    internal static void Add(EditMesh mesh, TreeStem stem, float trunk, (float Across, float Down) repeat, int fewerSides)
+    {
+        if (stem.Points.Count < 2) return;
+        var first = stem.Radii[0];
+        var sides = Math.Clamp(2 + (int)MathF.Round(10f * MathF.Sqrt(first / trunk)), 3, 12);
+        var along = MathF.Tau * first / stem.Around * (repeat.Down / repeat.Across);
+        mesh.Tube(stem.Points, stem.Radii, Math.Max(3, sides / fewerSides), new TubeWrap(stem.Around, along, true));
     }
 }

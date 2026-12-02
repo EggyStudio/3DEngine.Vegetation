@@ -32,8 +32,17 @@ oak's 25412 faces and 27583 vertices alike, a place never 2 micrometers from the
 face of the same corners, in five of the six presets, the willow's skeleton in the bridge's pin
 being an older growth.
 
+![](.github/assets/readings/2026-12-02-item-9-cards-bridge-vs-module.webp)
+One oak's and one aspen's far level at seed 1 seen from the front, the limbs shaded, the leaves of
+each limb in one color and the two cards of each limb outlined, as the bridge's PlanFarLevel makes
+it, given the module's leaf weighting, on the left and as TreeCards.Plan makes it on the right, the
+oak's 32 cards and 6430 limb vertices and the aspen's 32 and 3034 alike, a limb vertex never 1
+micrometer from the bridge's and the aspen's cards within 1 micrometer of the bridge's.
+
 Commits that day
 
+- `810d93c` Tree stems are built as tubes on the edit mesh of Modeling, which the module takes as a
+  submodule, and match the stems of the old builder in five of six presets.
 - `2cf2923` Winter blades lie over into a mat of 3 centimeters that a fallen leaf rests on.
 - `7a945d5` A fallen leaf's mean color is kept to 0.35 in its brightest channel, so a birch leaf
   keeps its veins and edges instead of passing white.

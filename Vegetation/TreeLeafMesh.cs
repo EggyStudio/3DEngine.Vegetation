@@ -71,4 +71,36 @@ public sealed class TreeLeafMesh
     /// in place of a branch's leaves gathers them by; empty for fronds.
     /// </summary>
     public IReadOnlyList<int> Twigs { get; }
+
+    // The given cards alone, four vertices each in the order the cards give, as they are.
+    internal TreeLeafMesh Subset(IReadOnlyList<int> cards)
+    {
+        var count = cards.Count * 4;
+        var positions = new Vector3[count];
+        var normals = new Vector3[count];
+        var uvs = new Vector2[count];
+        var sky = Sky is null ? null : new float[count];
+        var outward = Out is null ? null : new Vector3[count];
+        var limb = new Vector4[count];
+        var own = new Vector4[count];
+        var indices = new uint[cards.Count * 6];
+        var twigs = new int[cards.Count];
+        for (var k = 0; k < cards.Count; k++)
+        {
+            for (var corner = 0; corner < 4; corner++)
+            {
+                var (to, of) = (k * 4 + corner, cards[k] * 4 + corner);
+                (positions[to], normals[to], uvs[to], limb[to], own[to]) = (Positions[of], Normals[of], Uvs[of], Limb[of], Own[of]);
+                if (sky is not null) sky[to] = Sky![of];
+                if (outward is not null) outward[to] = Out![of];
+            }
+
+            var first = (uint)(k * 4);
+            uint[] quad = [first, first + 1, first + 2, first, first + 2, first + 3];
+            quad.CopyTo(indices, k * 6);
+            twigs[k] = Twigs[cards[k]];
+        }
+
+        return new TreeLeafMesh(positions, normals, uvs, sky, outward, limb, own, indices, twigs);
+    }
 }

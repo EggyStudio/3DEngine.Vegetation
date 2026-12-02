@@ -193,6 +193,41 @@ class TreeMeshes                                         // A tree's stems built
 string BarkSlot = "bark";                                // The material slot of the bark, which every face of the stems is in
 EditMesh Stems(TreeSkeleton skeleton, TreeSpecies species, TreeDetail detail = TreeDetail.Full);  // Makes a tree's skeleton into a mesh of its stems
 
+class TreeCards                                          // A tree's far level worked out from its skeleton and its leaves, its thickest limbs as tubes and the foliage each limb carries as cards
+TreeFarLevel? Plan(TreeSkeleton skeleton, TreeSpecies species, uint seed);  // Works out a tree's far level
+
+record TreeFarLevel                                      // The far level of a tree as Plan works it out
+TreeFarLevel(EditMesh Limbs, IReadOnlyList<Vector4> Limb, IReadOnlyList<Vector4> Own, IReadOnlyList<TreeCard> Cards, int Across, TreeCardQuads Quads);
+EditMesh Limbs { get; init; }                            // The thickest stems as tubes with a third of their sides, in BarkSlot
+IReadOnlyList<Vector4> Limb { get; init; }               // Each vertex of Limbs as Slots builds it, the pivot of the limb it sways with, as Limb gives it
+IReadOnlyList<Vector4> Own { get; init; }                // Each of those vertices' own place, with no phase
+IReadOnlyList<TreeCard> Cards { get; init; }             // Each card, in the order of their cells
+int Across { get; init; }                                // How many cells a side the atlas is cut into
+TreeCardQuads Quads { get; init; }                       // The cards as the far level draws them
+
+record TreeCard                                          // A card of a tree's far level, a rectangle in the tree's space that pictures the stems and leaves of one limb, and the cell of the atlas it is pictured in
+TreeCard(Vector3 Middle, Vector3 Right, Vector3 Up, Vector3 Face, float HalfWidth, float HalfHeight, EditMesh Stems, TreeLeafMesh Leaves, float Scale, int Column, int Row);
+Vector3 Middle { get; init; }                            // The middle of the rectangle
+Vector3 Right { get; init; }                             // The way its width runs, a unit vector
+Vector3 Up { get; init; }                                // The way its height runs, a unit vector, upward where it can be
+Vector3 Face { get; init; }                              // The way it faces, out of the crown, a unit vector
+float HalfWidth { get; init; }                           // Half its width, in meters
+float HalfHeight { get; init; }                          // Half its height, in meters
+EditMesh Stems { get; init; }                            // The branches the card pictures, thinner than every limb the far level draws as a tube, as tubes in BarkSlot
+TreeLeafMesh Leaves { get; init; }                       // The leaves the card pictures, as the full level draws them
+float Scale { get; init; }                               // How many cells a meter of the tree is when the card is pictured
+int Column { get; init; }                                // The column of the card's cell in the atlas, from the left
+int Row { get; init; }                                   // The row of the card's cell in the atlas, from the top
+
+class TreeCardQuads                                      // The cards of a tree's far level as the far level draws them, a rectangle each with its cell of the atlas for its picture and the way out of the crown its leaves carry
+IReadOnlyList<Vector3> Positions { get; }                // The corners, in the tree's space
+IReadOnlyList<Vector3> Normals { get; }                  // Each corner's normal, the card's face
+IReadOnlyList<Vector2> Uvs { get; }                      // Each corner's place in the atlas, a share of its width from the left and of its height from the top, the picture at the middle of its cell
+IReadOnlyList<Vector3> Out { get; }                      // The way out of the crown the card's leaves carry, a unit vector
+IReadOnlyList<Vector4> Limb { get; }                     // The pivot of the limb the card sways with in X, Y and Z and its phase in W, as Limb gives it
+IReadOnlyList<Vector4> Own { get; }                      // The corner's own place in X, Y and Z, with no phase
+IReadOnlyList<uint> Indices { get; }                     // Two triangles a card
+
 class TreeCrown                                          // A tree's crown as a volume of leaves, from which each leaf takes how much of the sky reaches it through the leaves round it and which way is out of the crown at it, so an engine shades a leaf deep in the crown darker than one on its rim and bends its light toward the outside
 (float[] Sky, Vector3[] Out) Shade(IReadOnlyList<Vector3> places, IReadOnlyList<float> areas);  // Finds how much of the sky each leaf sees through the crown and which way is out of the crown at it
 
