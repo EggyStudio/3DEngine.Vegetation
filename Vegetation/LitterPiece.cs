@@ -44,10 +44,11 @@ namespace Vegetation;
 /// <param name="Support">What holds it up.</param>
 /// <remarks>
 /// A piece is a plank on a line in the vertical plane of its heading. The line leaves the
-/// ground at <see cref="LitterScatter.Lie"/> at its lower end and passes over the top of every
-/// blade under the piece, <see cref="Clearance"/> above the highest of them, and is the lowest
-/// such line within the tilt the settings allow. A blade taller than that tilt can lift a piece
-/// gives way, meaning the piece lies through it, and the blade is not bent.
+/// ground at <see cref="LitterScatter.Lie"/> at its lower end and passes over the body of every
+/// blade under the piece, <see cref="Clearance"/> above the highest point of them, and is the
+/// lowest such line within the tilt the settings allow, so a piece lies on the mat where the blades
+/// lie flat. A blade taller than that tilt can lift a piece gives way, meaning the piece lies
+/// through it, and the blade is not bent.
 /// </remarks>
 public readonly record struct LitterPiece(
     LitterKind Kind,

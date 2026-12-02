@@ -16,8 +16,8 @@ namespace Vegetation;
 /// </para>
 /// <para>
 /// A piece is set down on the blades of the patch it lies in, grown from the same clumps and
-/// settings as the grass's own mesh, and the highest point of every blade under its footprint
-/// holds it up, as <see cref="LitterPiece"/> says. Blades taller than the piece can be lifted by,
+/// settings as the grass's own mesh, and the body of every blade under its footprint holds it up,
+/// as <see cref="LitterPiece"/> says. Blades taller than the piece can be lifted by,
 /// in the tilt the settings allow, give way, and the grass's mesh is not bent for a piece. Only
 /// this patch's blades are read, so a piece near an edge rests on the grass of its own patch, which
 /// the neighbor's blades at most reach into by a few centimeters.
@@ -38,8 +38,13 @@ public static class LitterScatter
     /// </summary>
     public const float Lie = 0.002f;
 
-    // How wide a cell of the index of blade tops is, in meters.
+    // How wide a cell of the index of blade points is, in meters.
     private const float Bin = 0.1f;
+
+    // How many points along a blade's body hold a piece up, besides its top. A blade lying over is
+    // a few centimeters long, so a sixth of it is a centimeter or less, which a piece's width
+    // spans.
+    private const int Samples = 6;
 
     // How many times the search for a piece's best pitch halves the range it looks in.
     private const int Halvings = 60;
@@ -136,19 +141,26 @@ public static class LitterScatter
         return pieces;
     }
 
-    // The highest point of every blade the patch's grass grows, indexed by the bin of the ground
-    // it stands over.
-    private static Dictionary<long, List<Vector3>> Tops(GrassSettings grass, GrassPatch patch)
+    // Points along every blade the patch's grass grows, its body as well as its top, each with the
+    // height of the top of the blade it is on and indexed by the bin of the ground it stands over.
+    // A blade lying over holds a piece up along its length and not at its top alone.
+    private static Dictionary<long, List<(Vector3 Point, float Top)>> Tops(GrassSettings grass, GrassPatch patch)
     {
-        var tops = new Dictionary<long, List<Vector3>>();
+        var tops = new Dictionary<long, List<(Vector3 Point, float Top)>>();
+        void Add(Vector3 point, float top)
+        {
+            var key = Key((int)MathF.Floor(point.X / Bin), (int)MathF.Floor(point.Z / Bin));
+            if (!tops.TryGetValue(key, out var list)) tops[key] = list = [];
+            list.Add((point, top));
+        }
+
         foreach (var clump in GrassScatter.Clumps(grass, patch.Size, patch.Seed))
         {
             foreach (var blade in GrassBlades.Of(clump, grass, patch.Middle))
             {
                 var top = blade.Top;
-                var key = Key((int)MathF.Floor(top.X / Bin), (int)MathF.Floor(top.Z / Bin));
-                if (!tops.TryGetValue(key, out var list)) tops[key] = list = [];
-                list.Add(top);
+                Add(top, top.Y);
+                for (var at = 1; at <= Samples; at++) Add(blade.At((float)at / Samples), top.Y);
             }
         }
 
@@ -159,10 +171,10 @@ public static class LitterScatter
 
     // Sets a plank down. Its middle is over the place, its length along the heading for half its
     // length either way and its half width across it, and it lies on the highest of the blades'
-    // tops it covers, clear of each by the clearance, and of the ground at both ends, as low as the
-    // tilt allows. Returns the height of its middle, its pitch and what holds it.
+    // points it covers, clear of each by the clearance, and of the ground at both ends, as low as
+    // the tilt allows. Returns the height of its middle, its pitch and what holds it.
     private static (float Height, float Pitch, LitterSupport Support) Rest(
-        Dictionary<long, List<Vector3>> tops, Vector2 place, Vector2 along, Vector2 across,
+        Dictionary<long, List<(Vector3 Point, float Top)>> tops, Vector2 place, Vector2 along, Vector2 across,
         float half, float halfWidth, float clearance, float tan)
     {
         // The highest a plank of this length can be lifted at one end by the tilt it is allowed,
@@ -177,13 +189,15 @@ public static class LitterScatter
             for (var z = z0; z <= z1; z++)
             {
                 if (!tops.TryGetValue(Key(x, z), out var list)) continue;
-                foreach (var top in list)
+                foreach (var (point, top) in list)
                 {
-                    if (top.Y > reach) continue;
-                    var offset = new Vector2(top.X - place.X, top.Z - place.Y);
+                    // A blade whose top is above the reach gives way whole, so no point of its body
+                    // lifts the piece.
+                    if (top > reach) continue;
+                    var offset = new Vector2(point.X - place.X, point.Z - place.Y);
                     var s = offset.X * along.X + offset.Y * along.Y;
                     var t = offset.X * across.X + offset.Y * across.Y;
-                    if (MathF.Abs(s) <= half && MathF.Abs(t) <= halfWidth) covered.Add((s, top.Y + clearance));
+                    if (MathF.Abs(s) <= half && MathF.Abs(t) <= halfWidth) covered.Add((s, point.Y + clearance));
                 }
             }
         }

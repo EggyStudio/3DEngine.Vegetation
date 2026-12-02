@@ -279,6 +279,7 @@ Vector3 RootColor { get; init; }                         // The tint of its pict
 Vector3 TipColor { get; init; }                          // The tint of its picture at the tip, as above for the settings' tip color
 float TipHeight { get; }                                 // How high its tip stands above the ground, in meters, which is under half of Height where it has drooped
 Vector3 Top { get; }                                     // The highest point of its curve, from its patch's middle in meters, which is its tip where the blade still rises there and a point along it where it has arched over
+Vector3 At(float t);                                     // A point along its curve, from its patch's middle in meters
 
 class GrassMesh                                          // A patch's blades as vertex arrays, from Write, which an engine copies into a mesh of its own
 IReadOnlyList<Vector3> Positions { get; }                // Each vertex's place in meters

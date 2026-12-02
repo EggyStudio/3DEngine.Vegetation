@@ -58,6 +58,23 @@ public static class GrassBlades
     private const int Spread = 3;
     private const float Foot = 0.15f;
 
+    // How far from the up axis a fully flattened blade leaves its root, in radians, which is a
+    // third to a half of a radian above level, how far short of its steepest fall to the ground its
+    // tip may stop, and the share of its length a blade gives up in lying over, since a blade that
+    // stood tall folds on itself in the mat. A blade rises a little and bends over its length.
+    private const float FlatLean = 1.05f;
+    private const float FlatLeanSpread = 0.15f;
+    private const float FlatFall = 0.3f;
+    private const float FlatShorten = 0.25f;
+
+    // How far a blade's direction in a flattened lawn strays from the way the patch's mat is
+    // combed, at most, in radians, and how far the slow noise over the ground swings that way.
+    private const float CombSpread = 0.5f;
+    private const float CombSwing = 0.5f;
+
+    // The side of the cells of the noise that the combing's swing changes over, in meters.
+    private const float CombCell = 0.5f;
+
     // The side of the cells of the noise that bares the ground, in meters.
     private const float BareCell = 0.12f;
 
@@ -197,6 +214,30 @@ public static class GrassBlades
             var tip = uprightTip + (limpTip - uprightTip) * droop;
             // A blade's tip stays above the ground however far it has drooped.
             tip = MathF.Max(lean, MathF.Min(tip, MathF.PI - lean - 0.2f));
+            // Winter's mat is blades lying over along their whole length, each leaving its root at
+            // a low angle and bending down to the ground inside a few centimeters, a quarter
+            // shorter than they stood since a blade folds on itself in a mat, so what stands
+            // over a fallen leaf is matted blade and the leaf lies on the mat's top. They lie the
+            // one way the wind or the snow laid them, a bearing the settings' seed draws for every
+            // patch alike, swung a little by the slow noise over the ground and spread by each
+            // blade, so the mat reads combed and not radiating.
+            if (look.Flat > 0f)
+            {
+                tall *= 1f - FlatShorten * look.Flat;
+                var flatLean = FlatLean + FlatLeanSpread * leanDraw;
+                lean += look.Flat * (flatLean - lean);
+                var flatTip = MathF.PI - flatLean - 0.2f - FlatFall * bendDraw;
+                tip += look.Flat * (flatTip - tip);
+                tip = MathF.Max(lean, MathF.Min(tip, MathF.PI - lean - 0.2f));
+                var combed = Lattice(0, 0, settings.Seed, 4) * MathF.Tau
+                    + CombSwing * 2f * (Noise(place, CombCell, settings.Seed, 5) - 0.5f)
+                    + CombSpread * (2f * curlDraw - 1f);
+                var turn = combed - facing;
+                turn -= MathF.Round(turn / MathF.Tau) * MathF.Tau;
+                facing += look.Flat * turn;
+                facing -= MathF.Floor(facing / MathF.Tau) * MathF.Tau;
+            }
+
             var (rootWanted, tipWanted) = dry ? (look.Dry * 0.8f, look.Dry) : (look.Root, look.Tip);
             blades[at] = new GrassBlade(
                 root, facing, tall, width, lean, tip - lean, fine ? 2 : segments, kind, dry, fine,

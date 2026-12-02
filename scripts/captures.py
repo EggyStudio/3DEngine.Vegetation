@@ -725,13 +725,15 @@ def litter():
     tile = (560, 400)
     patch = (0.8, 0.5)
     tallest = max(patch_height(v["name"]) for v in seasons)
-    out = Image.new("RGB", (2 * tile[0] + 3 * GAP, 2 * (tile[1] + 20) + GAP), "white")
+    head = 24
+    out = Image.new("RGB", (2 * tile[0] + 3 * GAP, head + 2 * (tile[1] + 20) + GAP), "white")
     draw = ImageDraw.Draw(out)
+    draw.text((GAP, GAP), "Litter on a lawn patch, bare above and laid below, in autumn and in winter", fill="black")
     for c, season in enumerate(seasons):
         for r, parts in enumerate(((), season["parts"])):
             view = View(tile, patch, 58, tallest)
             view.blades(season["name"], parts)
-            x, y = GAP + c * (tile[0] + GAP), GAP + r * (tile[1] + 20)
+            x, y = GAP + c * (tile[0] + GAP), head + GAP + r * (tile[1] + 20)
             pieces = sum(p["pieces"] for p in parts)
             label = f"{season['label']}, " + (f"{pieces} pieces" if parts else "bare")
             out.paste(view.finish(), (x, y + 20))

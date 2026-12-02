@@ -210,7 +210,7 @@ pointer. One commit an engine, after item 3's first part.
     on a white sheet. Two readings from the sheet, for an item of their own and not this one. The
     capture samples each leaf's set with its alpha cut and the leaves still read as flat yellow
     discs, the leaf picture times the preset's tint with no shading across the card, so the tint or
-    the card's light wants reading; a capture of one leaf large shows which. In winter the pieces lie under the dry blades, where a real lawn in winter
+    the card's light is read; a capture of one leaf large shows which. In winter the pieces lie under the dry blades, where a real lawn in winter
     shows the leaves on top of flattened grass; the rest rule reads the blades' tops, so the
     winter's blades stand too high in the capture or the rule needs the flattened mat's height, read
     before it is changed. Archived the tick after e8f7e74 is green. Both green on the three systems
@@ -988,3 +988,32 @@ with their veins and dark edges. `scripts/captures.py` draws the reading as `lit
 The strict build is clean and the 128 tests pass. The pictures are in
 `.github/dump/2026-12-02/` and the devlog's two in `.github/assets/readings/`. The winter reading
 comes in its own commit.
+
+Item 14, second reading, in the commit carrying this line. No winter photograph exists among the
+photographs available, all 57 images read and the six lawn photographs one season, a green autumn,
+so the winter mat is a stated figure and not a photographed one, 3 centimeters, the middle of the
+two to five a dormant lawn's flattened mat lies at, and the settings' Season remarks say so. The
+fault was two things. Winter's blades still arched, since Flat only lowered the tip, and the rest
+rule read each blade's top alone, so a piece went on the highest top under it and the body of every
+blade lying across its footprint was ignored. Measured on the sheet's patch, 400 places to the
+square meter and seed 5, winter's canopy, the highest blade within a centimeter, stood at 6.4
+median and 16.0 at the ninetieth of a hundred, 113 of 113 pieces under a blade. The first mend laid
+the blades near level as straight spikes that radiated from their clumps in every direction and
+past the patch's edge, which was not a flattened lawn, and it is replaced. A winter blade keeps its
+curve, leaving its root at 1.05 to 1.2 radians from the vertical and bending over its whole length
+to a tip a little above the ground, a quarter shorter than it stood. Its direction is drawn about
+one bearing the settings' seed gives every patch, swung by the slow noise over the ground by half a
+radian and spread by half a radian a blade, so the mat reads combed, and a blade stays within its
+clump's reach as the other seasons' do. A piece rests on the points of a blade's body, six along it
+besides its top, which `GrassBlade.At` gives and `Top` reads, a blade taller than the piece's reach
+giving way whole as before. The canopy falls to 3.1 median, 3.8 at the ninetieth and 3.1 on
+average, the pieces lie 1.5 centimeters up at the middle, and the gap between a piece and the
+blades' tops above it is 1.1 centimeters median and 2.1 at the ninetieth, so 91 of 113 pieces have
+a blade over the middle of them, a leaf lying in a mat and not on bare ground. Autumn changes
+little, 144 of 160 pieces under a blade where it was 145 and the median piece 4.7 centimeters up
+where it was 4.6. The sheet is retaken with a title and a label for each half, before and after, as
+`2026-12-02-item-14-litter-winter-mat.webp`, the straight radiating blades on its left and the
+curved combed ones on its right, and `scripts/captures.py` draws its title line. One test holds
+the winter mat at under 3 centimeters, the autumn lawn's blades above twice that, and the pieces'
+median height, another holds the winter blades to one bearing and to a curve, and the rest test
+reads the body points. The strict build is clean and the tests pass.

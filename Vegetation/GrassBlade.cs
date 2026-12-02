@@ -79,26 +79,40 @@ public readonly record struct GrassBlade(
     /// the blade still rises there and a point along it where it has arched over.
     /// </summary>
     /// <remarks>
-    /// A fallen leaf rests on this point, since a blade that has arched over holds up more than its
-    /// tip does, and <see cref="LitterScatter"/> reads it for that.
+    /// A fallen leaf rests on the blade's body, which <see cref="At"/> gives, and this is the
+    /// highest point of it.
     /// </remarks>
     public Vector3 Top
     {
         get
         {
-            var (sin, cos) = Exact.SinCos(Facing);
-            var (leanSin, leanCos) = Exact.SinCos(Lean);
-            var (tipSin, tipCos) = Exact.SinCos(Lean + Curl);
+            var (_, leanCos) = Exact.SinCos(Lean);
+            var (_, tipCos) = Exact.SinCos(Lean + Curl);
             var half = 0.5f * Height;
-            var (firstX, firstY) = (half * leanSin, half * leanCos);
-            var (lastX, lastY) = (firstX + half * tipSin, firstY + half * tipCos);
+            var (firstY, lastY) = (half * leanCos, half * leanCos + half * tipCos);
             // The curve's height has its one turning point at the root's arm over twice that arm
             // less the tip's, inside the curve only where the second arm points down.
-            var t = lastY >= firstY ? 1f : firstY <= 0f ? 0f : firstY / (2f * firstY - lastY);
-            var u = 1f - t;
-            var across = 2f * u * t * firstX + t * t * lastX;
-            var up = 2f * u * t * firstY + t * t * lastY;
-            return new Vector3(Root.X + cos * across, Root.Y + up, Root.Z + sin * across);
+            return At(lastY >= firstY ? 1f : firstY <= 0f ? 0f : firstY / (2f * firstY - lastY));
         }
+    }
+
+    /// <summary>A point along its curve, from its patch's middle in meters.</summary>
+    /// <param name="t">How far along it, from 0 at the root to 1 at the tip.</param>
+    /// <returns>
+    /// The point of the blade's centerline, the same curve its mesh is swept along, and the one
+    /// <see cref="LitterScatter"/> reads for a leaf to rest on.
+    /// </returns>
+    public Vector3 At(float t)
+    {
+        var (sin, cos) = Exact.SinCos(Facing);
+        var (leanSin, leanCos) = Exact.SinCos(Lean);
+        var (tipSin, tipCos) = Exact.SinCos(Lean + Curl);
+        var half = 0.5f * Height;
+        var (firstX, firstY) = (half * leanSin, half * leanCos);
+        var (lastX, lastY) = (firstX + half * tipSin, firstY + half * tipCos);
+        var u = 1f - t;
+        var across = 2f * u * t * firstX + t * t * lastX;
+        var up = 2f * u * t * firstY + t * t * lastY;
+        return new Vector3(Root.X + cos * across, Root.Y + up, Root.Z + sin * across);
     }
 }

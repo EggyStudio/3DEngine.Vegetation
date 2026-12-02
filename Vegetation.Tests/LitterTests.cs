@@ -109,7 +109,7 @@ public sealed class LitterTests
 
     /// <summary>
     /// Each piece lies on the ground or on a blade. The lowest end of one on the ground is its
-    /// clearance up, one on the blades has a blade's top under it at its clearance, no blade the
+    /// clearance up, one on the blades has a blade's body under it at its clearance, no blade the
     /// piece can lie on stands through it, and no piece leans past what the settings allow.
     /// </summary>
     [Theory]
@@ -132,14 +132,14 @@ public sealed class LitterTests
             var slope = MathF.Tan(piece.Pitch);
             var (heading, side) = (new Vector2(MathF.Cos(piece.Heading), MathF.Sin(piece.Heading)), new Vector2(-MathF.Sin(piece.Heading), MathF.Cos(piece.Heading)));
             var worst = float.NegativeInfinity;
-            foreach (var top in tops)
+            foreach (var (point, top) in tops)
             {
-                if (top.Y > reach(half)) continue;
-                var offset = new Vector2(top.X - piece.Position.X, top.Z - piece.Position.Z);
+                if (top > reach(half)) continue;
+                var offset = new Vector2(point.X - piece.Position.X, point.Z - piece.Position.Z);
                 var (s, t) = (Vector2.Dot(offset, heading), Vector2.Dot(offset, side));
                 if (MathF.Abs(s) > half || MathF.Abs(t) > halfWidth) continue;
-                // How far the top and its clearance stand above the plank at that place.
-                worst = MathF.Max(worst, top.Y + piece.Clearance - (piece.Position.Y + slope * s));
+                // How far the point and its clearance stand above the plank at that place.
+                worst = MathF.Max(worst, point.Y + piece.Clearance - (piece.Position.Y + slope * s));
             }
 
             Assert.True(worst <= 1e-4f, $"a blade stands {worst} through a piece");
@@ -197,8 +197,76 @@ public sealed class LitterTests
     }
 
     /// <summary>
+    /// Winter's blades lie over from their roots into a mat about 3 centimeters deep, a stated
+    /// figure and not a photographed one, and the fallen leaves lie on its top, a few centimeters
+    /// over the ground.
+    /// </summary>
+    [Fact]
+    public void WinterBladesLieInAMatAboutThreeCentimetersDeepAndLeavesLieOnIt()
+    {
+        var grass = GrassSettings.Lawn with { Season = GrassCondition.Winter };
+        var settings = Settings() with { Grass = grass, Season = GrassCondition.Winter };
+        var patch = Patch();
+        var tops = Tops(grass, patch).Select(top => top.Top).Order().ToList();
+        var middle = tops[tops.Count / 2];
+        Assert.InRange(middle, 0.002f, 0.03f);
+
+        var upright = Tops(GrassSettings.Lawn with { Season = GrassCondition.Autumn }, patch).Select(top => top.Top).Order().ToList();
+        Assert.True(upright[upright.Count / 2] > 2f * middle);
+
+        var pieces = LitterScatter.Pieces(settings, patch);
+        var heights = pieces.Select(piece => piece.Position.Y).Order().ToList();
+        Assert.InRange(heights[heights.Count / 2], 0.005f, 0.04f);
+        Assert.True(heights[(int)(0.9f * heights.Count)] < 0.06f);
+    }
+
+    /// <summary>
+    /// Winter's blades lie combed, nearly all pointing about one way, where the other seasons'
+    /// blades point every way about their clumps, and each is a curve that rises from its root and
+    /// bends down and not a straight spike.
+    /// </summary>
+    [Fact]
+    public void WinterBladesLieCombedAsCurves()
+    {
+        double Alignment(float season)
+        {
+            var grass = GrassSettings.Lawn with { Season = season };
+            double sin = 0, cos = 0;
+            var count = 0;
+            foreach (var clump in GrassScatter.Clumps(grass, new Vector2(2f, 2f), 5))
+            {
+                foreach (var blade in GrassBlades.Of(clump, grass))
+                {
+                    sin += Math.Sin(blade.Facing);
+                    cos += Math.Cos(blade.Facing);
+                    count++;
+                }
+            }
+
+            return Math.Sqrt(sin * sin + cos * cos) / count;
+        }
+
+        Assert.True(Alignment(GrassCondition.Winter) > 0.7);
+        Assert.True(Alignment(GrassCondition.Autumn) < 0.3);
+
+        var winter = GrassSettings.Lawn with { Season = GrassCondition.Winter };
+        var bent = 0;
+        var total = 0;
+        foreach (var clump in GrassScatter.Clumps(winter, new Vector2(1f, 1f), 5).Take(40))
+        {
+            foreach (var blade in GrassBlades.Of(clump, winter))
+            {
+                total++;
+                if (blade.Curl > 0.2f && blade.Lean < MathF.PI / 2f) bent++;
+            }
+        }
+
+        Assert.True(bent > 0.8f * total);
+    }
+
+    /// <summary>
     /// A blade's top is the highest point of its curve, the same as the highest of a thousand
-    /// points along it.
+    /// points along it, and a point of its curve at 0 is its root and at 1 its tip.
     /// </summary>
     [Fact]
     public void ABladesTopIsTheHighestPointOfItsCurve()
@@ -225,6 +293,10 @@ public sealed class LitterTests
                 Assert.InRange(top.Y - blade.Root.Y, best.Up - 1e-4f, best.Up + 1e-4f);
                 Assert.InRange(top.X - blade.Root.X, cos * best.Across - 2e-3f, cos * best.Across + 2e-3f);
                 Assert.InRange(top.Z - blade.Root.Z, sin * best.Across - 2e-3f, sin * best.Across + 2e-3f);
+                Assert.Equal(blade.Root, blade.At(0f));
+                var tip = blade.At(1f);
+                Assert.InRange(tip.Y - blade.Root.Y, last.Y - 1e-5f, last.Y + 1e-5f);
+                Assert.InRange(tip.X - blade.Root.X, cos * last.X - 1e-5f, cos * last.X + 1e-5f);
                 checkedBlades++;
             }
         }
@@ -342,12 +414,21 @@ public sealed class LitterTests
         Assert.Throws<ArgumentException>(() => LitterMeshes.Write(Settings(), [new LitterPiece(LitterKind.Leaf, 5, Vector3.Zero, 0f, 0f, 0.1f, 0.1f, 0, Vector3.One, 0f, 0f, LitterSupport.Ground)]));
     }
 
-    // The top of every blade of the patch's grass, as the scatter reads them.
-    private static List<Vector3> Tops(GrassSettings grass, GrassPatch patch)
+    // The points of every blade of the patch's grass the scatter reads, its top and six along its
+    // body, each with the height of its blade's top.
+    private static List<(Vector3 Point, float Top)> Tops(GrassSettings grass, GrassPatch patch)
     {
-        var tops = new List<Vector3>();
+        var tops = new List<(Vector3, float)>();
         foreach (var clump in GrassScatter.Clumps(grass, patch.Size, patch.Seed))
-            foreach (var blade in GrassBlades.Of(clump, grass, patch.Middle)) tops.Add(blade.Top);
+        {
+            foreach (var blade in GrassBlades.Of(clump, grass, patch.Middle))
+            {
+                var top = blade.Top;
+                tops.Add((top, top.Y));
+                for (var at = 1; at <= 6; at++) tops.Add((blade.At(at / 6f), top.Y));
+            }
+        }
+
         return tops;
     }
 }

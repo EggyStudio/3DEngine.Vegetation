@@ -19,6 +19,18 @@ The litter sheet of 2026-11-30 on the left and the retaken one on the right, one
 laid in autumn and in winter, the birch leaves on the right drawn gold with their veins and dark
 edges where they were flat yellow.
 
+![](.github/assets/readings/2026-12-02-item-14-litter-winter-mat.webp)
+The litter sheet with the winter blades straight and radiating on the left and the retaken one on
+the right, one lawn patch bare and laid in autumn and in winter, the winter blades on the right
+curved from their roots and bent over their length into a mat of 3 centimeters, all pointing about
+one way, with the pieces on them 1.5 centimeters up at the middle.
+
+Commits that day
+
+- `f192b16` Winter blades lie over into a mat of 3 centimeters that a fallen leaf rests on.
+- `7a945d5` A fallen leaf's mean color is kept to 0.35 in its brightest channel, so a birch leaf
+  keeps its veins and edges instead of passing white.
+
 ## 2026-11-30
 
 Commits that day

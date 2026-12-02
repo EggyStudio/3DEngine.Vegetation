@@ -88,6 +88,12 @@ public sealed record GrassSettings
     /// <remarks>
     /// Spring is fresh and short, summer deep green, autumn long and limp with a few blades
     /// yellowing, and winter pale, flattened and mostly dry. A number between two blends them.
+    /// Winter's blades keep their curve and lie over along it into a mat about 3 centimeters deep
+    /// on a lawn, a stated figure and not a photographed one, since a dormant lawn's flattened mat
+    /// lies at two to five centimeters and 3 is the middle of that. They point about one way, the
+    /// way the wind or the snow combed them, spread by half a radian either side, and do not
+    /// radiate from their clumps as the other seasons' blades do. Fallen leaves lie on the mat's
+    /// top.
     /// </remarks>
     public float Season { get; init; } = GrassCondition.Autumn;
 
