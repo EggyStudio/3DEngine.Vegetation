@@ -263,6 +263,31 @@ public sealed class LitterTests
     }
 
     /// <summary>
+    /// A leaf's tint brings its set's mean color to a color no brighter than a channel of 0.35 in
+    /// linear light in any season, however bright the species' fall color, so the picture's
+    /// lightest texels are not cut off at white and drawn as one flat color.
+    /// </summary>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(1f)]
+    [InlineData(2f)]
+    [InlineData(3f)]
+    public void ALeafsMeanColorKeepsRoomBelowWhite(float season)
+    {
+        var settings = Settings() with { Season = season, Health = 1f };
+        var pieces = LitterScatter.Pieces(settings, Patch());
+        var leaves = pieces.Where(piece => piece.Kind == LitterKind.Leaf).ToList();
+        Assert.NotEmpty(leaves);
+        foreach (var piece in leaves)
+        {
+            var set = settings.Species[piece.Species].LeafSet;
+            var mean = (set is null ? null : TreeTextures.Find(set))?.MeanColor ?? Vector3.One;
+            var color = piece.Tint * mean;
+            Assert.True(Math.Max(color.X, Math.Max(color.Y, color.Z)) <= 0.35f + 1e-4f, $"{color} in season {season}");
+        }
+    }
+
+    /// <summary>
     /// Every triangle of every mesh faces the way its vertices' normals do, so a card shows its top
     /// and a tube its outside to a camera that sees them.
     /// </summary>

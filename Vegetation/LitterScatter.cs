@@ -25,6 +25,13 @@ namespace Vegetation;
 /// </remarks>
 public static class LitterScatter
 {
+    // The brightest channel a leaf's mean color may have in linear light. The tint is the color
+    // over the set's mean, so a picture whose red is dark, a green birch leaf turned to fall, is
+    // lifted tenfold there, and its lightest texels, which run twice the mean or more, would pass
+    // white and be cut to one flat yellow. Capping the mean leaves them room, at the cost of a
+    // fall leaf drawn somewhat darker than the species' fall color.
+    private const float Headroom = 0.35f;
+
     /// <summary>
     /// How far above the ground or the blades under it a piece lies, in meters, 2 millimeters, so
     /// a card is not drawn into what holds it. A twig adds its radius.
@@ -117,6 +124,8 @@ public static class LitterScatter
                     var leafWidth = length * boxes[box].Width * aspect / boxes[box].Height;
                     var (height, pitch, support) = Rest(tops, place, along, across, 0.5f * length, 0.5f * leafWidth, Lie, tan);
                     var color = look.LeafColor(species[which]) * stray;
+                    var peak = MathF.Max(color.X, MathF.Max(color.Y, color.Z));
+                    if (peak > Headroom) color *= Headroom / peak;
                     pieces.Add(new LitterPiece(
                         LitterKind.Leaf, which, new Vector3(place.X, height, place.Y), heading, pitch, length, leafWidth, box,
                         Vector3.Max(color / mean, Vector3.Zero), 0f, 0f, support));

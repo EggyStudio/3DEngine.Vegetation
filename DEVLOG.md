@@ -6,10 +6,25 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-02
+
+![](.github/assets/readings/2026-12-02-item-14-litter-leaf.webp)
+One fallen leaf of the oak's set and one of the birch's drawn large in autumn, each with its set's
+picture, then the card as the litter draws it, then with the tint off and with the light off, the
+birch's tint lifting its red 14 times so that 52 of every hundred of its leaf samples pass white in
+red as drawn and 29 with the light off, none with the tint off.
+
+![](.github/assets/readings/2026-12-02-item-14-litter-sheet-capped.webp)
+The litter sheet of 2026-11-30 on the left and the retaken one on the right, one lawn patch bare and
+laid in autumn and in winter, the birch leaves on the right drawn gold with their veins and dark
+edges where they were flat yellow.
+
 ## 2026-11-30
 
 Commits that day
 
+- `e8f7e74` The capture script draws a lawn patch bare and laid with fallen leaves and twigs in
+  autumn and in winter, the pieces sharing the blades' order and shadows, as a reading for the dump.
 - `8480f5d` The module lays fallen leaves and twigs on a patch of grass by its season, health and
   thickness, each resting on the blades or the ground, with meshes cut from the species' own texture
   sets.

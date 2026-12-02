@@ -144,6 +144,9 @@ pointer. One commit an engine, after item 3's first part.
     with it; the engines take the blades when they next move their pins, by rows in their own
     reviews.
 
+ Done, 96 tests, the blades in the tree and their sheet in the dump; the README's capture retake
+    waits on the renderer the review names.
+
 11. **The grass against photographs of a real lawn.** Six photographs of an unmown lawn in soft
     evening light set the bar, read in place and copied into no repository, and the blades of item
     10 differ from them in ways the item mends. A real blade keeps nearly its whole width for most
@@ -173,6 +176,9 @@ pointer. One commit an engine, after item 3's first part.
     sheet in the dump shows the same patch across the seasons, across health and across thickness.
     Fallen leaves and twigs on a lawn are a later item of their own.
 
+ Done, 105 tests, the lawn's settings in the tree and its sheet in the dump against the photographs;
+    the README's captures retake waits on the renderer the review names.
+
 12. **Materials' texture collection taken, one commit.** Written on 2026-11-30 from Materials' Reply
     on `TextureCollection.Read`. The submodule at `modules/Materials` moves to Materials' head
     a9c8476; the tree textures' manifest parser in `TreeTextures` and `TreeTextureSet` goes,
@@ -181,7 +187,10 @@ pointer. One commit an engine, after item 3's first part.
     deleted. The tree texture sets are rebuilt by the encoder's commands in Materials' Reply on the
     BC7 start vector where this module still holds a set made by its own, the captures in the README
     retaken only where a set changed, into the dump folder first. The strict build and the suite
-    green on the three systems, CHEATSHEET.md regenerated, no engine named.
+    green on the three systems, CHEATSHEET.md regenerated, no engine named. Done at ee1931b on
+    2026-11-30, pushed at 17:32 and green on the three systems; the parser had gone in an earlier
+    commit, so the commit moves the pin to a9c8476, points the README's commands at the submodule
+    and records the sets standing byte for byte, 105 tests.
 
 13. **Fallen leaves and twigs on a lawn.** Chosen on 2026-11-30 as item 11 promised. A litter layer
     on the ground, placed on the patch like the grass, holds leaves as cards and twigs as short bent
@@ -194,6 +203,31 @@ pointer. One commit an engine, after item 3's first part.
     retaken; the reading in the dump shows the patch bare and littered at two seasons, white sheet,
     dark text, the renderer the test host's own. Parts named before they are made where one commit
     reads too large.
+
+ Done in two parts on 2026-11-30, 8480f5d the litter (settings, scatter resting each piece on the
+    blades' tops, cards and tubes from the species' sets, 19 tests) pushed at 18:13, and e8f7e74 the
+    reading pushed at 18:18, a patch bare and laid in autumn with 160 pieces and in winter with 113
+    on a white sheet. Two readings from the sheet, for an item of their own and not this one. The
+    capture samples each leaf's set with its alpha cut and the leaves still read as flat yellow
+    discs, the leaf picture times the preset's tint with no shading across the card, so the tint or
+    the card's light wants reading; a capture of one leaf large shows which. In winter the pieces lie under the dry blades, where a real lawn in winter
+    shows the leaves on top of flattened grass; the rest rule reads the blades' tops, so the
+    winter's blades stand too high in the capture or the rule needs the flattened mat's height, read
+    before it is changed. Archived the tick after e8f7e74 is green. Both green on the three systems
+    before 18:25.
+
+14. **The litter's two readings.** Chosen on 2026-12-02 from item 13's sheet. First, the leaves read
+    as flat yellow discs in the capture although each samples its species' set with its alpha cut;
+    the reading takes one leaf large, the set's picture beside the card as drawn, the tint and the
+    light across the card each turned off in turn, and says whether the preset's tint drowns the
+    picture, the card takes no shading across its face, or the set's leaf is itself flat at that
+    size, the mend following in the same commit so the leaves read as leaves with their veins and
+    edges at the sheet's size. Second, in winter the pieces lie under the dry blades where a real
+    lawn shows them on top of flattened grass; the rest rule reads the blades' tops, so the reading
+    says whether winter's blades stand too high in the capture or the rule needs the flattened mat's
+    height, by a measured mat height against the photographs' winter grass, and the mend sets the
+    one that is wrong. One commit a reading, each with the litter sheet retaken beside the old on a
+    white sheet with dark text.
 
 ## Verdicts
 
@@ -939,3 +973,18 @@ no window and no GPU, so it took no lock. The picture is `.github/dump/2026-11-3
 with its line in that day's captions, and the README's captures were not retaken. In winter most of
 the flattened pieces lie under the dry blades, which is where the module puts them, so the autumn
 tile is the one that shows the leaves.
+
+Item 14, first reading, in the commit carrying this line. One leaf of the oak's set and one of the
+birch's, drawn large in autumn beside their set's picture, show that the tint is the cause. A leaf's
+tint is its color over the set's mean, and the birch's mean is dark, so fall orange lifts its red 14
+times and the leaf's lighter texels pass white and are cut to one flat yellow, 52 of every hundred
+samples in red as drawn, 29 with the light off and none with the tint off. The set's picture is
+sound and the card has one normal, so its light is the same across its face by design and is not
+the fault. The mend keeps a leaf's mean color to 0.35 in its brightest channel in linear light,
+which leaves the lighter texels room, at the cost of a fall leaf drawn somewhat darker than the
+species' fall color. The birch falls to 4 of every hundred samples passing white and the oak from 6
+to 3, a test holds the cap in all four seasons, and the retaken sheet shows the birch leaves gold
+with their veins and dark edges. `scripts/captures.py` draws the reading as `litter-leaf.webp`.
+The strict build is clean and the 128 tests pass. The pictures are in
+`.github/dump/2026-12-02/` and the devlog's two in `.github/assets/readings/`. The winter reading
+comes in its own commit.

@@ -3,7 +3,7 @@
 
     scripts/captures.py <output folder> [picture file name ...]
 
-With no names it draws all six pictures below, and with names only those.
+With no names it draws all seven pictures below, and with names only those.
 
 The module's own program, scripts/ReadmeDump, grows four presets at seed 1 and scatters a patch of
 grass as blades, and this script draws what it wrote, the trees with each set's own albedo, decoded
@@ -14,7 +14,9 @@ writes readme-trees.webp, 1156 by 350, and readme-grass.webp, 1200 by 420, and
 beside them readme-grass-close.webp, a patch seen from near the ground where single blades show,
 grass-pair.webp, the crossed cards and the blades at one view, and grass-sheet.webp, one patch
 across the seasons, the health and the thickness, and litter-reading.webp, a patch bare and
-laid with fallen leaves and twigs in autumn and in winter. A file moved from there into
+laid with fallen leaves and twigs in autumn and in winter, and litter-leaf.webp, one leaf of each
+of two sets drawn large with its picture, the card as drawn and the tint and the light each taken
+off. A file moved from there into
 .github/assets/readings takes the day's date in its name.
 
 Each picture is drawn four times as wide and as tall and each pixel is the average of the sixteen
@@ -641,6 +643,80 @@ def sheet():
     return out
 
 
+class Unshadowed:
+    """A stand-in for the blades' shadow where a card is drawn alone, which nothing shades."""
+
+    @staticmethod
+    def covers(position):
+        return False
+
+
+def leaf_samples(card, factor, tint, clip):
+    """One leaf's card drawn face on as samples, its picture cut to its outline and multiplied by
+    the tint and the light's factor, each a color in linear light. The samples beyond what an 8-bit
+    picture holds are counted in clip, the way the capture's encode would lose them."""
+    width, height, data = card["atlas"]
+    image = Image.frombytes("RGBA", (width, height), bytes(data))
+    w, h = card["size"]
+    corner = card["uv"]
+    # Pillow takes the source quadrilateral as upper left, lower left, lower right and upper right,
+    # which for a card standing on its stalk is the tip's left, the stalk's two and the tip's right.
+    quad = []
+    for k in (3, 0, 1, 2):
+        quad += [corner[k][0] * width, corner[k][1] * height]
+    face = image.transform((w * S, h * S), Image.QUAD, quad, Image.NEAREST)
+    bands = face.split()
+    mask = bands[3].point(lambda a: 255 if a > 127 else 0)
+    gain = [f * t for f, t in zip(factor, tint)]
+    lit = []
+    for k in range(3):
+        clip[k] += sum(1 for c, m in zip(bands[k].tobytes(), mask.tobytes()) if m and LINEAR[c] * gain[k] > 1.0)
+        lit.append(bands[k].point([encode(LINEAR[c] * gain[k]) for c in range(256)]))
+    out = Image.new("RGB", face.size, "white")
+    out.paste(Image.merge("RGB", lit), (0, 0), mask)
+    return out, mask
+
+
+def leaf():
+    """One fallen leaf of each of two sets drawn large, its set's picture, then the card as the
+    litter draws it, then with the tint taken off and then with the light taken off, for the dump,
+    each with the share of its leaf samples that are cut off at white in a channel."""
+    with open(os.path.join(dump.folder, "litter.json")) as file:
+        parts = [p for p in json.load(file)[0]["parts"] if p["kind"] == "Leaf"]
+    view = View((10, 10), (0.8, 0.5), 58, 0.1)
+    tile = (230, 330)
+    titles = ("the set's picture", "as drawn", "tint off", "light off")
+    out = Image.new("RGB", (len(titles) * tile[0] + (len(titles) + 1) * GAP, len(parts) * (tile[1] + 20) + GAP), "white")
+    draw = ImageDraw.Draw(out)
+    for r, part in enumerate(parts):
+        rows = lines(os.path.join(dump.folder, f"{part['part']}-mesh.tsv"))[:4]
+        place = [row[:3] for row in rows]
+        length = math.dist(place[0], place[3])
+        across = math.dist(place[0], place[1])
+        scale = min((tile[1] - 20) / length, (tile[0] - 20) / across)
+        card = {"atlas": dump.atlas(part["set"]), "uv": [row[9:11] for row in rows],
+                "size": (round(across * scale), round(length * scale))}
+        normal = rows[0][3:6]
+        tint = rows[0][6:9]
+        factor = view.shade_litter((1.0, 1.0, 1.0), unit(normal), rows[0][1], Unshadowed, place[0])
+        # What the picture alone is, the light and the tint each as one, the unit factor.
+        one = (1.0, 1.0, 1.0)
+        for c, (title, gain, light) in enumerate(zip(titles, (one, tint, one, tint), (one, factor, factor, one))):
+            if title == "tint off":
+                gain = one
+            clip = [0, 0, 0]
+            image, mask = leaf_samples(card, light, gain, clip)
+            leaf_count = sum(1 for a in mask.tobytes() if a) or 1
+            x, y = GAP + c * (tile[0] + GAP), GAP + r * (tile[1] + 20)
+            shown = reduce(image)
+            out.paste(shown, (x + (tile[0] - shown.width) // 2, y + 20 + (tile[1] - shown.height) // 2))
+            share = max(clip) / leaf_count
+            draw.text((x, y + 4), f"{part['set']['name']}, {title}, {100 * share:.0f}% clipped", fill="black")
+            print(part["set"]["name"], title, "tint", [round(t, 2) for t in gain], "light", [round(f, 2) for f in light],
+                  "clipped", [round(100 * k / leaf_count) for k in clip])
+    return out
+
+
 def litter():
     """The litter's patch bare and laid, in autumn and in winter, a tile to each with its label, the
     laid tile's pieces resting on the very blades of the bare one, for the dump."""
@@ -675,7 +751,8 @@ def main():
         dump = Dump(folder)
         pictures = (("readme-trees.webp", trees), ("readme-grass.webp", grass),
                     ("readme-grass-close.webp", close), ("grass-pair.webp", pair),
-                    ("grass-sheet.webp", sheet), ("litter-reading.webp", litter))
+                    ("grass-sheet.webp", sheet), ("litter-reading.webp", litter),
+                    ("litter-leaf.webp", leaf))
         for name, draw in pictures:
             if only and name not in only:
                 continue
