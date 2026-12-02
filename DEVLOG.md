@@ -39,6 +39,13 @@ it, given the module's leaf weighting, on the left and as TreeCards.Plan makes i
 oak's 32 cards and 6430 limb vertices and the aspen's 32 and 3034 alike, a limb vertex never 1
 micrometer from the bridge's and the aspen's cards within 1 micrometer of the bridge's.
 
+![](.github/assets/readings/2026-12-02-item-9-leaves-bridge-vs-module.webp)
+One oak's leaves and one fern's at seed 1 seen from the front, as the bridge's BuildLeaves makes
+them on the left, given the module's leaf weighting, and as TreeLeaves.Build makes them on the
+right, built on Modeling's edit mesh, the oak's 29999 cards alike in count with all but 133 within a
+millimeter of the bridge's, and the fern's 393 strip segments, each a quad of four corners, within 1
+micrometer of the bridge's strip points.
+
 Commits that day
 
 - `810d93c` Tree stems are built as tubes on the edit mesh of Modeling, which the module takes as a

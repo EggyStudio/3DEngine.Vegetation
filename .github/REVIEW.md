@@ -1065,3 +1065,46 @@ within its outline, the quads and the repeat. The picture is
 `.github/assets/readings/2026-12-02-item-9-cards-bridge-vs-module.webp`, the bridge's on its left
 and the module's on its right. The strict build is clean. Leaves, Volume, TreeLooks and TreeDetail
 come in their own commits.
+
+Item 9's leaves, blocked on Modeling, not started. The leaves are quads, a card a leaf and a
+strip of quads along each stem of a fern's or a palm's fronds, each corner with the texture
+coordinates of its leaf's box, and Modeling's edit mesh has no public way to add one. Its faces come
+from the primitives and `Tube`, whose wrap is internal, and from `Import` and the recipe, whose
+commands (`Modeling/ModelCommands.cs`) add a plane facing up and a tube and no face from its
+points. A card from `Plane` moved, turned and given its coordinates by the selection's operations,
+thirty thousand times on a growing mesh, is no way to build a tree's crown. What the leaves need is
+one public method on `EditMesh`, a face from its corner places in order, with the texture
+coordinates of its corners and the slot it goes in, adding no more than the face, with its recipe
+line and a test beside the others, which is Modeling's item and not this module's. With it
+`TreeLeaves` builds the cards as faces in one `leaves` slot, four corners a card in the arrays'
+order, so `EditMeshBuild.Slots` gives the arrays' vertices again and the sway, sky and way-out
+streams are a stream entry a built vertex as the limbs' are, and a frond's strip is a quad a
+segment, its corners' normals smoothed across the strip by the face's angle. Volume, TreeLooks and
+TreeDetail are no meshes and already moved, in the volume's, the looks' and the leaves' own parts,
+so the leaves are all that is left of item 9. Said to the reviewing session, which decides whether the
+method is asked of Modeling's session or the item waits.
+
+Item 9, last part, in the commit carrying this line, which closes the item. The module takes
+Modeling at `8e4935e`, whose `EditMesh.AddPolygon` adds a face from its corners, their texture
+coordinates and a slot. `TreeLeaves.Build` makes every leaf a quad in one `leaves` slot, four
+corners a card, the stalk's two and then the tip's two, and a fern's frond a quad between each two
+points of its stem, a span under a tenth of a millimeter left out, the strip smoothed across its
+faces by `Shade` at 60 degrees. `TreeLeafMesh` keeps the mesh as `Mesh` and builds its arrays from
+`EditMeshBuild.Slots`, a vertex to each corner, with the sky, way out, limb and own streams an
+entry to each built vertex and the twigs an entry to each card, and `Subset` and the reduced level
+are built the same way. The fern's arrays are four vertices a segment where they were two a point,
+1572 vertices of Fern 1 where the old had 814, and the cards' places, texture coordinates, streams and twigs are
+the old fixture's to the bit in the tree presets. The cross-system fixture no longer hashes
+normals, which are the faces' or the strip's smoothed ones and come from the corners' rounding,
+and a test holds them instead, the cards' normals facing as their corners wind and the strip's
+smooth across it. Compared with the bridge's `BuildLeaves`, given the module's leaf weighting, the
+aspen's 22499 cards are the bridge's but three, within 1.2e-5 m, the tupelo's 30000 and the oak's
+29999 and the bush's 10080 are within a millimeter of its cards but 83, 133 and 22, which the
+weighting's `Exact` trigonometry and the cap of 30000 leaves move, and the willow differs as its
+older growth does. The fern's 393 segments are the bridge's strip points within 2e-7 m and 9e-8
+in texture coordinates. The picture is
+`.github/assets/readings/2026-12-02-item-9-leaves-bridge-vs-module.webp`, the bridge's on its left
+and the module's on its right. The strict build is clean and the 143 tests pass, 142 before.
+Item 9 is done: Build, Cards, Leaves, Volume, TreeLooks and TreeDetail are in the module, the
+stems, the far level and the leaves on Modeling's edit mesh, and the bridge keeps the wind, the
+materials, the impostors, the card pictures, the memory and the Tree component.

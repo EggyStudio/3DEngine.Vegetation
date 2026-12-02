@@ -1,31 +1,46 @@
 using System.Numerics;
+using Modeling;
 
 namespace Vegetation;
 
 /// <summary>
-/// A tree's leaves as vertex arrays, from
+/// A tree's leaves as a Modeling edit mesh and the vertex arrays built from it, from
 /// <see cref="TreeLeaves.Build(TreeSkeleton, TreeSpecies, uint, TreeDetail)"/>, which an engine
 /// copies into a mesh of its own.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A leaf is a card of four vertices, its stalk's two first and its tip's two after, two triangles
-/// counterclockwise seen from its face. A frond is a strip of two vertices at each point of its
-/// stem, two triangles between points. Places are in meters with Y up, as the skeleton's are.
+/// A leaf is a card, a face of four corners, its stalk's two first and its tip's two after,
+/// counterclockwise seen from its face. A frond is a strip of such faces, one between each two
+/// points of its stem, smoothed across their edges. Every face is in the slot
+/// <see cref="TreeLeaves.LeavesSlot"/>. The arrays are the mesh as
+/// <see cref="EditMeshBuild.Slots"/> builds it, a vertex to each corner of each face in the order
+/// the faces were added, two triangles to a face. Places are in meters with Y up, as the
+/// skeleton's are.
 /// </para>
 /// <para>
-/// <see cref="Sky"/> and <see cref="Out"/> are a card's, the same at its four vertices, and absent
-/// for fronds, which are not shaded as a crown. An engine darkens a leaf by its sky, the share of
-/// the sky that reaches it through the crown, to a floor of its own, and bends the leaf's diffuse
-/// light toward its way out.
+/// <see cref="Sky"/>, <see cref="Out"/>, <see cref="Limb"/> and <see cref="Own"/> are a stream
+/// entry to each built vertex, the same at the four corners of a face for <see cref="Sky"/> and
+/// <see cref="Out"/>, which are absent for fronds, which are not shaded as a crown. An engine
+/// darkens a leaf by its sky, the share of the sky that reaches it through the crown, to a floor
+/// of its own, and bends the leaf's diffuse light toward its way out.
 /// </para>
 /// </remarks>
 public sealed class TreeLeafMesh
 {
-    internal TreeLeafMesh(Vector3[] positions, Vector3[] normals, Vector2[] uvs, float[]? sky, Vector3[]? @out, Vector4[] limb, Vector4[] own, uint[] indices, int[] twigs)
+    // How far apart two faces of a strip may lean and still be smoothed into one surface.
+    private const float SmoothDegrees = 60f;
+
+    private TreeLeafMesh(EditMesh mesh, Vector3[] positions, Vector3[] normals, Vector2[] uvs, float[]? sky, Vector3[]? @out, Vector4[] limb, Vector4[] own, uint[] indices, int[] twigs)
     {
-        (Positions, Normals, Uvs, Sky, Out, Limb, Own, Indices, Twigs) = (positions, normals, uvs, sky, @out, limb, own, indices, twigs);
+        (Mesh, Positions, Normals, Uvs, Sky, Out, Limb, Own, Indices, Twigs) = (mesh, positions, normals, uvs, sky, @out, limb, own, indices, twigs);
     }
+
+    /// <summary>
+    /// The leaves as an edit mesh, every face in <see cref="TreeLeaves.LeavesSlot"/>, which a game
+    /// may shape further or write out as Modeling does any mesh.
+    /// </summary>
+    public EditMesh Mesh { get; }
 
     /// <summary>Each vertex's place in meters.</summary>
     public IReadOnlyList<Vector3> Positions { get; }
@@ -72,35 +87,54 @@ public sealed class TreeLeafMesh
     /// </summary>
     public IReadOnlyList<int> Twigs { get; }
 
+    // Faces of four corners each, the corners given in order a face after a face, added to a mesh
+    // and built, the streams kept as given, an entry a corner. A strip is smoothed across its
+    // faces.
+    internal static TreeLeafMesh From(Vector3[] corners, Vector2[] uvs, float[]? sky, Vector3[]? outward, Vector4[] limb, Vector4[] own, int[] twigs, bool smooth)
+    {
+        var mesh = new EditMesh();
+        mesh.SlotRename(EditMesh.DefaultSlot, TreeLeaves.LeavesSlot);
+        mesh.SlotColor(TreeLeaves.LeavesSlot, new Vector4(0.32f, 0.5f, 0.22f, 1f));
+        mesh.SlotRoughness(TreeLeaves.LeavesSlot, 0.8f);
+        for (var at = 0; at < corners.Length; at += 4) mesh.AddPolygon(corners[at..(at + 4)], uvs[at..(at + 4)], TreeLeaves.LeavesSlot);
+
+        if (smooth && mesh.FaceCount > 0)
+        {
+            mesh.SelectAll();
+            mesh.Shade(true, SmoothDegrees);
+        }
+
+        mesh.SelectNone();
+        if (mesh.FaceCount == 0) return new TreeLeafMesh(mesh, [], [], [], sky, outward, limb, own, [], twigs);
+
+        var (vertices, indices) = EditMeshBuild.Slots(mesh)[0];
+        return new TreeLeafMesh(mesh, [.. vertices.Select(vertex => vertex.Position)], [.. vertices.Select(vertex => vertex.Normal)], [.. vertices.Select(vertex => vertex.Uv)], sky, outward, limb, own, indices, twigs);
+    }
+
     // The given cards alone, four vertices each in the order the cards give, as they are.
     internal TreeLeafMesh Subset(IReadOnlyList<int> cards)
     {
         var count = cards.Count * 4;
         var positions = new Vector3[count];
-        var normals = new Vector3[count];
         var uvs = new Vector2[count];
         var sky = Sky is null ? null : new float[count];
         var outward = Out is null ? null : new Vector3[count];
         var limb = new Vector4[count];
         var own = new Vector4[count];
-        var indices = new uint[cards.Count * 6];
         var twigs = new int[cards.Count];
         for (var k = 0; k < cards.Count; k++)
         {
             for (var corner = 0; corner < 4; corner++)
             {
                 var (to, of) = (k * 4 + corner, cards[k] * 4 + corner);
-                (positions[to], normals[to], uvs[to], limb[to], own[to]) = (Positions[of], Normals[of], Uvs[of], Limb[of], Own[of]);
+                (positions[to], uvs[to], limb[to], own[to]) = (Positions[of], Uvs[of], Limb[of], Own[of]);
                 if (sky is not null) sky[to] = Sky![of];
                 if (outward is not null) outward[to] = Out![of];
             }
 
-            var first = (uint)(k * 4);
-            uint[] quad = [first, first + 1, first + 2, first, first + 2, first + 3];
-            quad.CopyTo(indices, k * 6);
             twigs[k] = Twigs[cards[k]];
         }
 
-        return new TreeLeafMesh(positions, normals, uvs, sky, outward, limb, own, indices, twigs);
+        return From(positions, uvs, sky, outward, limb, own, twigs, false);
     }
 }

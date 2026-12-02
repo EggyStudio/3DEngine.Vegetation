@@ -27,7 +27,9 @@ public sealed class TreeLeavesTests
     /// <summary>
     /// Every array of the skeleton and the leaves of the six presets at four seeds and both levels
     /// hashes as the fixture holds it, on every system, each difference named by its case and its
-    /// array, which holds the module's promise that a seed grows the same tree to the bit on every
+    /// array but the normals, which Modeling's build works out from the faces and which
+    /// <see cref="NormalsAreTheFacesOfTheCardsAndTheStripsSmooth"/> holds to the cards instead,
+    /// which holds the module's promise that a seed grows the same tree to the bit on every
     /// machine. Run with VEGETATION_WRITE_LEAVES=1, the test writes the fixture from the module.
     /// </summary>
     [Fact]
@@ -46,7 +48,7 @@ public sealed class TreeLeavesTests
                 ["preset"] = preset, ["seed"] = seed, ["detail"] = detail.ToString(),
                 ["nodes"] = skeleton.Nodes.Count, ["vertices"] = mesh.Positions.Count,
                 ["skeleton"] = Hash(skeleton.Nodes),
-                ["positions"] = Hash(mesh.Positions), ["normals"] = Hash(mesh.Normals), ["uvs"] = Hash(mesh.Uvs),
+                ["positions"] = Hash(mesh.Positions), ["uvs"] = Hash(mesh.Uvs),
                 ["sky"] = Hash(mesh.Sky ?? []), ["out"] = Hash(mesh.Out ?? []),
                 ["limb"] = Hash(mesh.Limb), ["own"] = Hash(mesh.Own), ["indices"] = Hash(mesh.Indices), ["twigs"] = Hash(mesh.Twigs),
             });
@@ -71,6 +73,41 @@ public sealed class TreeLeavesTests
         }
 
         Assert.True(differ.Count == 0, $"{System.Runtime.InteropServices.RuntimeInformation.OSDescription}, {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}{Environment.NewLine}{string.Join(Environment.NewLine, differ)}");
+    }
+
+    /// <summary>
+    /// A card's four normals are its face's, at unit length, square to its two sides, and a fern's
+    /// strip is smooth, a normal of each face's corner shared with the next face's within a few
+    /// degrees of it.
+    /// </summary>
+    [Fact]
+    public void NormalsAreTheFacesOfTheCardsAndTheStripsSmooth()
+    {
+        var leaves = TreeLeaves.Build(TreeSkeleton.Grow(Aspen, 2), Aspen, 2);
+        for (var card = 0; card < leaves.Positions.Count / 4; card++)
+        {
+            var turn = Vector3.Normalize(Vector3.Cross(leaves.Positions[card * 4 + 1] - leaves.Positions[card * 4], leaves.Positions[card * 4 + 3] - leaves.Positions[card * 4]));
+            for (var corner = 0; corner < 4; corner++)
+            {
+                Assert.InRange(leaves.Normals[card * 4 + corner].Length(), 0.999f, 1.001f);
+                Assert.True(Vector3.Dot(leaves.Normals[card * 4 + corner], turn) > 0.99f, $"card {card} does not face as it is wound");
+            }
+        }
+
+        var fern = TreeLeaves.Build(TreeSkeleton.Grow(TreeSpecies.Fern, 1), TreeSpecies.Fern, 1);
+        Assert.All(fern.Normals, normal => Assert.InRange(normal.Length(), 0.999f, 1.001f));
+        var shared = 0;
+        for (var face = 1; face < fern.Positions.Count / 4; face++)
+        {
+            // The corners a face and the one before it meet at, the one before's last two corners
+            // being this one's first two where they are of one strip.
+            if (fern.Positions[face * 4] != fern.Positions[face * 4 - 4 + 3] || fern.Positions[face * 4 + 1] != fern.Positions[face * 4 - 4 + 2]) continue;
+            shared++;
+            Assert.Equal(fern.Normals[face * 4 - 4 + 3], fern.Normals[face * 4]);
+            Assert.Equal(fern.Normals[face * 4 - 4 + 2], fern.Normals[face * 4 + 1]);
+        }
+
+        Assert.True(shared > fern.Positions.Count / 8, $"{shared} faces meet the one before");
     }
 
     /// <summary>The same seed places the same leaves, and another seed others.</summary>
@@ -206,10 +243,12 @@ public sealed class TreeLeavesTests
             Assert.True(points.Any(point => (point - stalk).LengthSquared() < reach * reach), $"card {card} stands at {stalk}, off the tree");
 
             // Half turned there by the aspen's bend of one half and half as they leave the twig.
+            // The normal is the quad's, from corners rounded to a float's span at the tree's size,
+            // so a card turned to edge-on at the light may read a little under it.
             var normal = leaves.Normals[4 * card];
             var outward = new Vector3(stalk.X, 0f, stalk.Z);
             var light = Vector3.UnitY + (outward.LengthSquared() > 1e-6f ? Vector3.Normalize(outward) * 0.5f : Vector3.Zero);
-            Assert.True(Vector3.Dot(normal, light) >= -1e-4f, $"card {card} faces {normal}, away from the light");
+            Assert.True(Vector3.Dot(normal, light) >= -2e-3f, $"card {card} faces {normal}, away from the light");
             if (normal.Y > 0f) upward++;
         }
 
@@ -218,8 +257,9 @@ public sealed class TreeLeavesTests
     }
 
     /// <summary>
-    /// A fern's fronds are a strip a stem tip, two corners at each point of its stem and two
-    /// triangles between points, unshaded as a crown and with no cards' twigs.
+    /// A fern's fronds are a strip a stem tip, a face of four corners between each two points of
+    /// its stem, the faces of a strip sharing the two corners they meet at, unshaded as a crown and
+    /// with no cards' twigs.
     /// </summary>
     [Fact]
     public void AFernsFrondsRunTheLengthOfItsStems()
@@ -232,9 +272,10 @@ public sealed class TreeLeavesTests
 
         var fronds = TreeLeaves.Build(skeleton, fern, 1);
         Assert.Equal(14, tips);
-        var corners = fronds.Positions.Count / 2;
         var lengths = fronds.Indices.Count / 6;
-        Assert.Equal(tips, corners - lengths);
+        Assert.Equal(lengths, fronds.Mesh.FaceCount);
+        Assert.Equal(4 * lengths, fronds.Positions.Count);
+        Assert.Equal(2 * (lengths + tips), fronds.Mesh.VertexCount);
         Assert.True(lengths > 10 * tips, $"the fronds run {lengths} lengths of their stems");
         Assert.Null(fronds.Sky);
         Assert.Null(fronds.Out);

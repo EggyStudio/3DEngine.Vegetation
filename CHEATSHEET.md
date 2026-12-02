@@ -149,10 +149,12 @@ Leaves = 1,                                              // An atlas of leaves w
 Grass = 2,                                               // A card of grass blades with their opacity, the blades' roots along its bottom edge, cut out on the cards grass is drawn on
 
 class TreeLeaves                                         // The leaves of a grown tree, a card a leaf along its twigs, cut from the species' leaf set or TreeLooks' atlas, or a frond along each stem of the last level where the species' leaves are fronds
+string LeavesSlot = "leaves";                            // The slot of the edit mesh every leaf's face is in
 TreeLeafMesh Build(TreeSkeleton skeleton, TreeSpecies species, uint seed);  // Makes the leaves of a grown tree, every leaf of it
 TreeLeafMesh Build(TreeSkeleton skeleton, TreeSpecies species, uint seed, TreeDetail detail);  // Makes the leaves of a grown tree at a level of detail
 
-class TreeLeafMesh                                       // A tree's leaves as vertex arrays, from Build, which an engine copies into a mesh of its own
+class TreeLeafMesh                                       // A tree's leaves as a Modeling edit mesh and the vertex arrays built from it, from Build, which an engine copies into a mesh of its own
+EditMesh Mesh { get; }                                   // The leaves as an edit mesh, every face in LeavesSlot, which a game may shape further or write out as Modeling does any mesh
 IReadOnlyList<Vector3> Positions { get; }                // Each vertex's place in meters
 IReadOnlyList<Vector3> Normals { get; }                  // Each vertex's normal at unit length, the way its card or strip faces
 IReadOnlyList<Vector2> Uvs { get; }                      // Each vertex's texture coordinates in the leaves' atlas, from 0 to 1, U from the atlas's left and V from its top, a card's stalk at its box's bottom

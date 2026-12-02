@@ -37,6 +37,9 @@ namespace Vegetation;
 /// </remarks>
 public static class TreeLeaves
 {
+    /// <summary>The slot of the edit mesh every leaf's face is in.</summary>
+    public const string LeavesSlot = "leaves";
+
     // The most leaves a tree's cards hold, past which each is drawn larger to cover the same area,
     // and the most larger it is drawn.
     private const int MostLeaves = 30_000;
@@ -272,18 +275,17 @@ public static class TreeLeaves
 
     private static float Length(Vector3 v) => MathF.Sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z);
 
-    // The cards' vertices and triangles as they are made.
+    // The cards' corners as they are made, four to a face, a card or a piece of a frond's strip.
     private sealed class Cards
     {
         private readonly List<Vector3> _positions = [];
-        private readonly List<Vector3> _normals = [];
         private readonly List<Vector2> _uvs = [];
-        private readonly List<uint> _indices = [];
         private readonly List<int> _tips = [];
         private float[]? _sky;
         private Vector3[]? _out;
+        private bool _fronds;
 
-        // Each vertex's leaf, the place it flutters about and its twig's tip, and once the limbs
+        // Each corner's leaf, the place it flutters about and its twig's tip, and once the limbs
         // are known its two pivots.
         private readonly List<int> _leafOf = [];
         private readonly List<Vector3> _held = [];
@@ -301,26 +303,26 @@ public static class TreeLeaves
         public void Card(Vector3 place, Vector3 leaf, Vector3 face, (float U, float V, float Width, float Height) box, float length, float width)
         {
             var side = Cross(leaf, face).Normalized * (width * 0.5f);
-            var first = (uint)_positions.Count;
             (_leaf, _holding) = (_tips.Count, place);
-            Vertex(place - side, face, box.U, box.V + box.Height);
-            Vertex(place + side, face, box.U + box.Width, box.V + box.Height);
-            Vertex(place + side + leaf * length, face, box.U + box.Width, box.V);
-            Vertex(place - side + leaf * length, face, box.U, box.V);
-            _indices.AddRange([first, first + 1, first + 2, first, first + 2, first + 3]);
+            Corner(place - side, box.U, box.V + box.Height);
+            Corner(place + side, box.U + box.Width, box.V + box.Height);
+            Corner(place + side + leaf * length, box.U + box.Width, box.V);
+            Corner(place - side + leaf * length, box.U, box.V);
             _tips.Add(Tip);
         }
 
         // A frond along a stem, a strip as wide as given from its foot to its tip, its picture's
         // length along the stem, its long side turned along the strip where it lies across the
-        // atlas.
+        // atlas. The strip is a face between each two points, so a span too short to have an area
+        // is left out.
         public void Frond(Vector3[] stem, (float U, float V, float Width, float Height) box, float width, float aspect, float twist)
         {
             var length = Length(stem);
             if (length <= 0f) return;
+            _fronds = true;
             var lying = box.Width * aspect > box.Height;
-            var first = (uint)_positions.Count;
             (_leaf, _holding) = (_leafOf.Count > 0 ? _leafOf[^1] + 1 : 0, stem[0]);
+            var (left, right) = (new (Vector3 Place, Vector2 Uv)[stem.Length], new (Vector3 Place, Vector2 Uv)[stem.Length]);
             var along = 0f;
             for (var i = 0; i < stem.Length; i++)
             {
@@ -329,37 +331,40 @@ public static class TreeLeaves
                 var level = Cross(way, Vector3.UnitY);
                 var side = Rotate(LengthSquared(level) > 1e-6f ? level.Normalized : Square(way), way, twist) * (width * 0.5f);
                 if (Cross(side, way).Y < 0f) side = -side;
-                var face = Cross(side, way).Normalized;
 
                 var t = along / length;
                 if (lying)
                 {
-                    Vertex(stem[i] - side, face, box.U + t * box.Width, box.V + box.Height);
-                    Vertex(stem[i] + side, face, box.U + t * box.Width, box.V);
+                    left[i] = (stem[i] - side, new Vector2(box.U + t * box.Width, box.V + box.Height));
+                    right[i] = (stem[i] + side, new Vector2(box.U + t * box.Width, box.V));
                 }
                 else
                 {
-                    Vertex(stem[i] - side, face, box.U, box.V + box.Height * (1f - t));
-                    Vertex(stem[i] + side, face, box.U + box.Width, box.V + box.Height * (1f - t));
+                    left[i] = (stem[i] - side, new Vector2(box.U, box.V + box.Height * (1f - t)));
+                    right[i] = (stem[i] + side, new Vector2(box.U + box.Width, box.V + box.Height * (1f - t)));
                 }
+            }
 
-                if (i == 0) continue;
-                var at = first + (uint)(2 * i);
-                _indices.AddRange([at - 2, at - 1, at + 1, at - 2, at + 1, at]);
+            for (var i = 1; i < stem.Length; i++)
+            {
+                if (Length(stem[i] - stem[i - 1]) < 1e-4f) continue;
+                Corner(left[i - 1].Place, left[i - 1].Uv.X, left[i - 1].Uv.Y);
+                Corner(right[i - 1].Place, right[i - 1].Uv.X, right[i - 1].Uv.Y);
+                Corner(right[i].Place, right[i].Uv.X, right[i].Uv.Y);
+                Corner(left[i].Place, left[i].Uv.X, left[i].Uv.Y);
             }
         }
 
-        private void Vertex(Vector3 place, Vector3 normal, float u, float v)
+        private void Corner(Vector3 place, float u, float v)
         {
             _positions.Add(place);
-            _normals.Add(normal);
             _uvs.Add(new Vector2(u, v));
             _leafOf.Add(_leaf);
             _held.Add(_holding);
             _tipOf.Add(Tip);
         }
 
-        // Gives each vertex the pivot of the limb its twig grows from and the pivot its leaf
+        // Gives each corner the pivot of the limb its twig grows from and the pivot its leaf
         // flutters about, a card's stalk or a frond's foot, each leaf with a phase of its own. A
         // leaf on the trunk itself swings with no limb, its stalk standing for the pivot.
         public void Sway(TreeLimbs limbs)
@@ -398,7 +403,7 @@ public static class TreeLeaves
             }
         }
 
-        public TreeLeafMesh Whole() => new([.. _positions], [.. _normals], [.. _uvs], _sky, _out, _limb, _own, [.. _indices], [.. _tips]);
+        public TreeLeafMesh Whole() => TreeLeafMesh.From([.. _positions], [.. _uvs], _sky, _out, _limb, _own, [.. _tips], _fronds);
 
         // Every other card, each the square root of two larger about its stalk, the middle of its
         // first two corners, so half the cards cover what all of them do.
@@ -406,13 +411,11 @@ public static class TreeLeaves
         {
             var kept = _positions.Count / 8;
             var positions = new Vector3[kept * 4];
-            var normals = new Vector3[kept * 4];
             var uvs = new Vector2[kept * 4];
             var sky = _sky is null ? null : new float[kept * 4];
             var outward = _out is null ? null : new Vector3[kept * 4];
             var limb = new Vector4[kept * 4];
             var own = new Vector4[kept * 4];
-            var indices = new uint[kept * 6];
             var tips = new int[kept];
             for (var card = 0; card < kept; card++)
             {
@@ -422,18 +425,15 @@ public static class TreeLeaves
                 {
                     var (to, of) = (card * 4 + corner, from + corner);
                     positions[to] = stalk + (_positions[of] - stalk) * MathF.Sqrt(2f);
-                    (normals[to], uvs[to], limb[to], own[to]) = (_normals[of], _uvs[of], _limb[of], _own[of]);
+                    (uvs[to], limb[to], own[to]) = (_uvs[of], _limb[of], _own[of]);
                     if (sky is not null) sky[to] = _sky![of];
                     if (outward is not null) outward[to] = _out![of];
                 }
 
-                var first = (uint)(card * 4);
-                uint[] quad = [first, first + 1, first + 2, first, first + 2, first + 3];
-                quad.CopyTo(indices, card * 6);
                 tips[card] = _tips[card * 2];
             }
 
-            return new TreeLeafMesh(positions, normals, uvs, sky, outward, limb, own, indices, tips);
+            return TreeLeafMesh.From(positions, uvs, sky, outward, limb, own, tips, false);
         }
     }
 }
