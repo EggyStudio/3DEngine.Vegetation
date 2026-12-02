@@ -25,9 +25,16 @@ the right, one lawn patch bare and laid in autumn and in winter, the winter blad
 curved from their roots and bent over their length into a mat of 3 centimeters, all pointing about
 one way, with the pieces on them 1.5 centimeters up at the middle.
 
+![](.github/assets/readings/2026-12-02-item-9-stems-bridge-vs-module.webp)
+One oak's stems at the full level and the reduced one and an aspen's at the full level, each as the
+bridge's Trees.Build makes them on the left and as TreeMeshes.Stems makes them on the right, the
+oak's 25412 faces and 27583 vertices alike, a place never 2 micrometers from the bridge's and every
+face of the same corners, in five of the six presets, the willow's skeleton in the bridge's pin
+being an older growth.
+
 Commits that day
 
-- `f192b16` Winter blades lie over into a mat of 3 centimeters that a fallen leaf rests on.
+- `2cf2923` Winter blades lie over into a mat of 3 centimeters that a fallen leaf rests on.
 - `7a945d5` A fallen leaf's mean color is kept to 0.35 in its brightest channel, so a birch leaf
   keeps its veins and edges instead of passing white.
 

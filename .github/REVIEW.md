@@ -116,6 +116,12 @@ pointer. One commit an engine, after item 3's first part.
     bridge as its binding, with the wind, the materials, the impostors, the card pictures, the
     memory and the Tree component, which stay there for good. After Modeling's item 3.
 
+    Opened on 2026-12-02 at 11:00. Modeling holds the edit mesh with its selection, unwrap, glTF
+    round trip, primitives and scale parts done and green through `0f3e252`, so the meshes move onto
+    it. The module takes Modeling as a git submodule at that commit, Build, Cards, Leaves, Volume,
+    TreeLooks and TreeDetail come over on its edit mesh with their tests, each part a commit with a
+    capture of a tree against the bridge's, and the bridge keeps what the item names as its binding.
+
 10. **Grass as blades.** The grass reads badly in its capture, in its mesh and in its texture. A
     clump is two flat upright cards with a photograph of straight wheat blades, so a patch is a
     curtain of stripes with no bend, no tips against the sky and one look for every clump, and the
@@ -1017,3 +1023,23 @@ curved combed ones on its right, and `scripts/captures.py` draws its title line.
 the winter mat at under 3 centimeters, the autumn lawn's blades above twice that, and the pieces'
 median height, another holds the winter blades to one bearing and to a curve, and the rest test
 reads the body points. The strict build is clean and the tests pass.
+
+Item 14, done. `2cf2923` was pushed at 09:36 and its run watched, and the combed winter mat reads as
+a flattened lawn with the leaves lying on it.
+
+Item 9, first part, in the commit carrying this line. Modeling is taken as a git submodule at
+`0f3e252`, beside the sibling checkout the project file prefers as it does for Materials, and the
+module's allowed references name it as a module and not an engine. `TreeMeshes.Stems` builds a
+skeleton's stems on Modeling's edit mesh, each stem a `Tube` whose bark wraps as `TreeStems` gives
+it, around by the stem's own count and along by the repeat that follows the radius, in one slot
+named `bark` with its color and roughness. Compared with the bridge's `Trees.Build` in a program
+that builds both from one skeleton, the oak has 25412 faces and 27583 vertices in both, no place
+lies 2 micrometers from the bridge's and every face has the same corners, and the same holds for the
+aspen, the pine, the birch, the bush and the fern. The willow differs only because the bridge's pin
+of this module grows an older willow, which the next pin of the bridge settles. The reduced level
+keeps a tenth to a half of the presets' triangles of stem, the willow's tenth and the bush's and the
+fern's half, not the fifth to two fifths `TreeDetail` said, and its remarks and the test say
+so. Four tests hold the counts, the V coordinate, the share and the refusals. The picture is
+`.github/assets/readings/2026-12-02-item-9-stems-bridge-vs-module.webp`, the bridge's stems on its
+left and the module's on its right. The strict build is clean. Cards, Leaves, Volume, TreeLooks and
+TreeDetail come in their own commits.

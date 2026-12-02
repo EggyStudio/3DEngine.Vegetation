@@ -4,3 +4,6 @@
 [submodule "modules/Materials"]
 	path = modules/Materials
 	url = https://github.com/EggyStudio/3DEngine.Materials.git
+[submodule "modules/Modeling"]
+	path = modules/Modeling
+	url = https://github.com/EggyStudio/3DEngine.Modeling.git

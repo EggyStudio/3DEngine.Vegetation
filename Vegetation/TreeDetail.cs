@@ -12,10 +12,11 @@ namespace Vegetation;
 /// <para>
 /// The reduced level draws what a tree a few of its heights away still shows. Its stems have half
 /// the sides, and the stems thinner than a twenty-fifth of the trunk are left out, which keeps a
-/// fifth to two fifths of the presets' triangles of stem, the twigs among the leaves being most of
-/// a tree's stems and hidden by them there. It carries every other leaf of the full level at the
-/// same place, each drawn the square root of two larger about its stalk, so the crown covers as
-/// much with half the cards. A frond is the whole of a fern's leaf and is kept.
+/// tenth to a half of the presets' triangles of stem, the willow's tenth and the bush's and the
+/// fern's half, the twigs among the leaves being most of a tree's stems and hidden by them there.
+/// It carries every other leaf of the full level at the same place, each drawn the square root of
+/// two larger about its stalk, so the crown covers as much with half the cards. A frond is the
+/// whole of a fern's leaf and is kept.
 /// </para>
 /// </remarks>
 public enum TreeDetail

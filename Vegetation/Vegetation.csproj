@@ -33,6 +33,20 @@
         <Error Text="No Materials checkout stands beside this one and the Materials submodule is not fetched. Run git submodule update --init modules/Materials." />
     </Target>
 
+    <!-- Modeling holds the edit mesh the stems and the cards are built on, found as Materials is,
+         beside this checkout where one stands and in this repository's own submodule where none
+         does. -->
+    <PropertyGroup>
+        <ModelingProject>$(MSBuildThisFileDirectory)..\..\Modeling\Modeling\Modeling.csproj</ModelingProject>
+        <ModelingProject Condition="!Exists('$(ModelingProject)')">$(MSBuildThisFileDirectory)..\modules\Modeling\Modeling\Modeling.csproj</ModelingProject>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="$(ModelingProject)" />
+    </ItemGroup>
+    <Target Name="NeedsModeling" BeforeTargets="Restore;CollectPackageReferences;ResolveProjectReferences" Condition="!Exists('$(ModelingProject)')">
+        <Error Text="No Modeling checkout stands beside this one and the Modeling submodule is not fetched. Run git submodule update --init modules/Modeling." />
+    </Target>
+
     <!-- The tests reach Exact, the module's own arithmetic, to hold it against the runtime's. -->
     <ItemGroup>
         <InternalsVisibleTo Include="3DEngine.Vegetation.Tests" />

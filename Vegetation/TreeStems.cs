@@ -55,9 +55,15 @@ public static class TreeStems
     public static IReadOnlyList<TreeStem> Build(TreeSkeleton skeleton, TreeSpecies species)
     {
         ArgumentNullException.ThrowIfNull(species);
-        var repeat = species.BarkSet is { } name && TreeTextures.Find(name) is { Meters: { } meters } ? meters : LooksRepeat;
-        return Build(skeleton, repeat);
+        return Build(skeleton, RepeatOf(species));
     }
+
+    /// <summary>
+    /// The repeat of a species' bark, its set's meters or the bark <see cref="TreeLooks.Bark"/>
+    /// makes where it names none.
+    /// </summary>
+    internal static (float Across, float Down) RepeatOf(TreeSpecies species) =>
+        species.BarkSet is { } name && TreeTextures.Find(name) is { Meters: { } meters } ? meters : LooksRepeat;
 
     /// <summary>
     /// Gives a grown tree's stems with a bark of a given repeat wrapped round them.

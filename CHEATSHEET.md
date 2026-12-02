@@ -189,6 +189,10 @@ IReadOnlyList<float> Radii { get; init; }                // The stem's radius at
 int Around { get; init; }                                // How many times the bark's picture goes round the stem, a whole count above zero
 IReadOnlyList<float> Along { get; init; }                // How far along the bark's picture each point stands, in repeats from the stem's first point, a tube's texture coordinate along it, the picture's across being its coordinate round
 
+class TreeMeshes                                         // A tree's stems built into an EditMesh of tapered tubes, the bark's picture wrapped round them, which an engine draws as it draws any other edit mesh
+string BarkSlot = "bark";                                // The material slot of the bark, which every face of the stems is in
+EditMesh Stems(TreeSkeleton skeleton, TreeSpecies species, TreeDetail detail = TreeDetail.Full);  // Makes a tree's skeleton into a mesh of its stems
+
 class TreeCrown                                          // A tree's crown as a volume of leaves, from which each leaf takes how much of the sky reaches it through the leaves round it and which way is out of the crown at it, so an engine shades a leaf deep in the crown darker than one on its rim and bends its light toward the outside
 (float[] Sky, Vector3[] Out) Shade(IReadOnlyList<Vector3> places, IReadOnlyList<float> areas);  // Finds how much of the sky each leaf sees through the crown and which way is out of the crown at it
 
