@@ -642,7 +642,7 @@ among variants with fused multiply-add and without. For seed 1 the count differs
 parts already, where the growth takes the same functions, Acos besides, and System.Numerics' Dot,
 Cross and LengthSquared, whose instructions the JIT picks by processor. ProbeTests hashes each of
 those over a fixed sweep of arguments, each preset's skeleton at two seeds and its leaves' count and
-texture coordinates, against references/probes.json, written on this machine, an Intel i9-14900HX
+texture coordinates, against references/probes.json, written on a CPU
 with AVX2 and FMA, by running the test with VEGETATION_WRITE_PROBES=1, so the next run names on each
 system the first function and the first stage whose bits part.
 
